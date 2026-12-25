@@ -49,6 +49,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.gestrometro.animal.actualizacion.ActualizacionViewModel
+import com.gestrometro.animal.BuildConfig
+import androidx.compose.runtime.LaunchedEffect
 import com.gestrometro.animal.Estadisticas
 import com.gestrometro.animal.MainViewModel
 import com.gestrometro.animal.R
@@ -77,6 +80,8 @@ fun GestrometroRoot(vm: MainViewModel = viewModel()) {
     var filtroLista by rememberSaveable { mutableStateOf(FiltroAnimales.TODOS) }
     val colorTema by vm.colorTema.collectAsStateWithLifecycle()
     val controles by vm.controles.collectAsStateWithLifecycle()
+    val actualizador: ActualizacionViewModel = viewModel()
+    LaunchedEffect(Unit) { actualizador.buscar(manual = false) }
     val ocupado by vm.ocupado.collectAsStateWithLifecycle()
     val editando by vm.editando.collectAsStateWithLifecycle()
     val calcEdicion by vm.calcEdicion.collectAsStateWithLifecycle()
@@ -106,6 +111,8 @@ fun GestrometroRoot(vm: MainViewModel = viewModel()) {
         alcance.launch { drawerState.close() }
     }
 
+    if (BuildConfig.ACTUALIZADOR) DialogoActualizacion(actualizador)
+
     ModalNavigationDrawer(
         drawerState = drawerState,
         gesturesEnabled = pantalla != Pantalla.FORMULARIO && pantalla != Pantalla.LEGAL,
@@ -123,6 +130,17 @@ fun GestrometroRoot(vm: MainViewModel = viewModel()) {
                         onClick = {
                             if (p == Pantalla.ANIMALES) filtroLista = FiltroAnimales.TODOS
                             ir(p)
+                        },
+                        modifier = Modifier.padding(horizontal = 12.dp)
+                    )
+                }
+                if (BuildConfig.ACTUALIZADOR) {
+                    NavigationDrawerItem(
+                        label = { Text("Buscar actualización") },
+                        selected = false,
+                        onClick = {
+                            alcance.launch { drawerState.close() }
+                            actualizador.buscar(manual = true)
                         },
                         modifier = Modifier.padding(horizontal = 12.dp)
                     )

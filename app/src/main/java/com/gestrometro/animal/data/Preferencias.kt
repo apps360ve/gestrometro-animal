@@ -7,6 +7,8 @@ object Preferencias {
     private const val ARCHIVO = "ajustes"
     private const val K_DIAS = "dias_anticipacion"
     private const val K_COLOR = "color_tema"
+    private const val K_BUSCAR_AUTO = "buscar_actualizaciones_auto"
+    private const val K_VERSION_OMITIDA = "version_omitida"
     const val DIAS_POR_DEFECTO = 5
 
     fun diasAnticipacion(context: Context): Int =
@@ -26,5 +28,21 @@ object Preferencias {
 
     fun guardarDiasAnticipacion(context: Context, dias: Int) {
         context.getSharedPreferences(ARCHIVO, Context.MODE_PRIVATE).edit().putInt(K_DIAS, dias).apply()
+    }
+
+    /** Buscar actualizaciones al abrir la app (solo versión «directo»). Activado por defecto. */
+    fun buscarActualizacionesAuto(context: Context): Boolean =
+        context.getSharedPreferences(ARCHIVO, Context.MODE_PRIVATE).getBoolean(K_BUSCAR_AUTO, true)
+
+    fun guardarBuscarActualizacionesAuto(context: Context, activo: Boolean) {
+        context.getSharedPreferences(ARCHIVO, Context.MODE_PRIVATE).edit().putBoolean(K_BUSCAR_AUTO, activo).apply()
+    }
+
+    /** Versión que el usuario dejó para «más tarde»: la búsqueda automática no vuelve a molestar por ella. */
+    fun versionOmitida(context: Context): Int =
+        context.getSharedPreferences(ARCHIVO, Context.MODE_PRIVATE).getInt(K_VERSION_OMITIDA, 0)
+
+    fun guardarVersionOmitida(context: Context, versionCode: Int) {
+        context.getSharedPreferences(ARCHIVO, Context.MODE_PRIVATE).edit().putInt(K_VERSION_OMITIDA, versionCode).apply()
     }
 }

@@ -13,13 +13,51 @@ android {
         applicationId = "com.gestrometro.animal"
         minSdk = 26
         targetSdk = 36
-        versionCode = 7
-        versionName = "2.5"
+        versionCode = 8
+        versionName = "2.6"
+
+        // Carpeta pública (Supabase Storage) donde se publican version.json y el APK de las actualizaciones.
+        buildConfigField(
+            "String",
+            "URL_ACTUALIZACIONES",
+            "\"https://alvuiwvbqmnjevvhxyte.supabase.co/storage/v1/object/public/actualizaciones/\""
+        )
+    }
+
+    // Dos versiones de la app:
+    //  - play:   para Google Play. Sin internet y sin actualizador (Play actualiza la app).
+    //  - directo: para instalar el APK directamente. Con botón de actualización (Supabase).
+    flavorDimensions += "canal"
+    productFlavors {
+        create("play") {
+            dimension = "canal"
+            buildConfigField("boolean", "ACTUALIZADOR", "false")
+        }
+        create("directo") {
+            dimension = "canal"
+            buildConfigField("boolean", "ACTUALIZADOR", "true")
+        }
+    }
+
+    // Firma estable: las actualizaciones solo se instalan si el APK nuevo está firmado con la MISMA clave.
+    // En GitHub Actions la clave llega por variables de entorno; sin ella se usa la firma de depuración.
+    val rutaClave: String = System.getenv("KEYSTORE_FILE") ?: ""
+    val hayClave = rutaClave.isNotBlank() && file(rutaClave).exists()
+    if (hayClave) {
+        signingConfigs {
+            create("firma") {
+                storeFile = file(rutaClave)
+                storePassword = System.getenv("KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("KEY_ALIAS")
+                keyPassword = System.getenv("KEY_PASSWORD")
+            }
+        }
     }
 
     buildTypes {
         release {
             isMinifyEnabled = false
+            signingConfig = signingConfigs.getByName(if (hayClave) "firma" else "debug")
         }
     }
 
@@ -34,6 +72,7 @@ android {
 
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 
     packaging {

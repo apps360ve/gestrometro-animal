@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Solo en la versión «directo» (APK fuera de Google Play): consultar y descargar actualizaciones. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Abrir el instalador del sistema con el APK descargado (el usuario siempre debe confirmar). -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+
+</manifest>

@@ -27,6 +27,9 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.gestrometro.animal.BuildConfig
+import com.gestrometro.animal.actualizacion.ActualizacionViewModel
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -82,6 +85,12 @@ fun ConfigScreen(
     ) {
         TarjetaConfig("Color de la aplicación") {
             SelectorColorApp(colorActual, onCambiarColor)
+        }
+
+        if (BuildConfig.ACTUALIZADOR) {
+            TarjetaConfig("Actualización de la app") {
+                ContenidoActualizacion(viewModel<ActualizacionViewModel>())
+            }
         }
 
         TarjetaConfig("Alertas de parto") {

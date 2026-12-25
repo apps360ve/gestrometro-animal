@@ -1,0 +1,3 @@
+• Nuevo botón para buscar actualizaciones de la app.
+• Calculadora con fecha mínima, exacta y máxima.
+• Control veterinario con ✓ y respaldo en Excel.
