@@ -230,6 +230,15 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     /** Color de la app elegido por el usuario (ARGB); null = verde predeterminado. */
     val colorTema: StateFlow<Int?> = _colorTema.asStateFlow()
 
+    private val _modoTema = MutableStateFlow(Preferencias.modoTema(app))
+    /** 0 = igual que el sistema, 1 = claro, 2 = oscuro (modo nocturno). */
+    val modoTema: StateFlow<Int> = _modoTema.asStateFlow()
+
+    fun cambiarModoTema(modo: Int) {
+        Preferencias.guardarModoTema(getApplication(), modo)
+        _modoTema.value = modo
+    }
+
     fun cambiarColorTema(color: Int?) {
         Preferencias.guardarColorTema(getApplication(), color)
         _colorTema.value = color

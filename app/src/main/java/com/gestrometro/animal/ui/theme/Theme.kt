@@ -94,10 +94,12 @@ private fun esquemaDe(semilla: Color?, oscuro: Boolean): ColorScheme {
 
 /**
  * Tema de la app. [semilla] es el color elegido por el usuario; si es null se usa el verde predeterminado.
+ * [modoOscuro] fuerza el modo nocturno (true), el claro (false) o sigue al teléfono (null).
  */
 @Composable
-fun GestrometroTheme(semilla: Color? = null, content: @Composable () -> Unit) {
-    val oscuro = isSystemInDarkTheme()
+fun GestrometroTheme(semilla: Color? = null, modoOscuro: Boolean? = null, content: @Composable () -> Unit) {
+    // modoOscuro: true = oscuro, false = claro, null = igual que el teléfono.
+    val oscuro = modoOscuro ?: isSystemInDarkTheme()
     val colores = esquemaDe(semilla, oscuro)
 
     // La barra superior usa el color primario: los iconos de la barra de estado deben verse sobre él.
@@ -107,7 +109,10 @@ fun GestrometroTheme(semilla: Color? = null, content: @Composable () -> Unit) {
         SideEffect {
             val ventana = (vista.context as? Activity)?.window
             if (ventana != null) {
-                WindowCompat.getInsetsController(ventana, vista).isAppearanceLightStatusBars = primarioClaro
+                val control = WindowCompat.getInsetsController(ventana, vista)
+                control.isAppearanceLightStatusBars = primarioClaro
+                // Botones de navegación legibles según el modo elegido en la app (no solo el del teléfono).
+                control.isAppearanceLightNavigationBars = !oscuro
             }
         }
     }

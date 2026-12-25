@@ -1,27 +1,43 @@
 package com.gestrometro.animal.ui
 
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.DarkMode
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material.icons.filled.LightMode
+import androidx.compose.material.icons.filled.SettingsBrightness
 import androidx.compose.material3.Button
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -31,111 +47,200 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.gestrometro.animal.data.Preferencias
 import com.gestrometro.animal.ui.theme.VerdePredeterminado
 
 private class ColorPreset(val nombre: String, val color: Color, val predeterminado: Boolean = false)
 
 private val PRESETS = listOf(
-    ColorPreset("Verde (predeterminado)", VerdePredeterminado, predeterminado = true),
-    ColorPreset("Negro", Color(0xFF212121)),
-    ColorPreset("Amarillo", Color(0xFFFDD835)),
-    ColorPreset("Rojo", Color(0xFFC62828)),
+    ColorPreset("Verde", VerdePredeterminado, predeterminado = true),
     ColorPreset("Azul", Color(0xFF1565C0)),
     ColorPreset("Morado", Color(0xFF6A1B9A)),
+    ColorPreset("Rosa", Color(0xFFD81B60)),
+    ColorPreset("Rojo", Color(0xFFC62828)),
     ColorPreset("Naranja", Color(0xFFEF6C00)),
-    ColorPreset("Rosa", Color(0xFFD81B60))
+    ColorPreset("Amarillo", Color(0xFFFDD835)),
+    ColorPreset("Grafito", Color(0xFF37474F))
 )
 
-/** Contenido de la tarjeta «Color de la aplicación». [colorActual] null = verde predeterminado. */
-@OptIn(ExperimentalLayoutApi::class)
+/**
+ * Contenido de la tarjeta «Apariencia»: modo (sistema / claro / nocturno) y color de la app.
+ * [colorActual] null = verde predeterminado. Los cambios se aplican al instante.
+ */
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
-fun SelectorColorApp(colorActual: Int?, onCambiar: (Int?) -> Unit) {
-    Text(
-        "Elige el color principal de la aplicación. Se guarda en tu teléfono.",
-        style = MaterialTheme.typography.bodyMedium
+fun SelectorApariencia(
+    modoActual: Int,
+    onCambiarModo: (Int) -> Unit,
+    colorActual: Int?,
+    onCambiarColor: (Int?) -> Unit
+) {
+    // ---- Modo de pantalla ----
+    Text("Modo de pantalla", style = MaterialTheme.typography.titleSmall)
+    val modos = listOf(
+        Triple(Preferencias.MODO_SISTEMA, "Sistema", Icons.Filled.SettingsBrightness),
+        Triple(Preferencias.MODO_CLARO, "Claro", Icons.Filled.LightMode),
+        Triple(Preferencias.MODO_OSCURO, "Nocturno", Icons.Filled.DarkMode)
     )
+    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+        modos.forEachIndexed { i, (valor, texto, icono) ->
+            SegmentedButton(
+                selected = modoActual == valor,
+                onClick = { onCambiarModo(valor) },
+                shape = SegmentedButtonDefaults.itemShape(index = i, count = modos.size),
+                icon = { SegmentedButtonDefaults.Icon(active = modoActual == valor) {
+                    Icon(icono, contentDescription = null, modifier = Modifier.size(SegmentedButtonDefaults.IconSize))
+                } },
+                label = { Text(texto, maxLines = 1) }
+            )
+        }
+    }
+    Text(
+        when (modoActual) {
+            Preferencias.MODO_CLARO -> "Fondo claro siempre."
+            Preferencias.MODO_OSCURO -> "Fondo oscuro siempre: descansa la vista de noche y ahorra batería."
+            else -> "Sigue el modo claro u oscuro de tu teléfono."
+        },
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant
+    )
+
+    // ---- Color de la app ----
+    Text("Color de la aplicación", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 4.dp))
     FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         PRESETS.forEach { p ->
             val seleccionado = if (p.predeterminado) colorActual == null else colorActual == p.color.toArgb()
             Muestra(
+                nombre = p.nombre,
                 color = p.color,
                 seleccionado = seleccionado,
-                descripcion = "Color ${p.nombre}",
-                onClick = { onCambiar(if (p.predeterminado) null else p.color.toArgb()) }
+                onClick = { onCambiarColor(if (p.predeterminado) null else p.color.toArgb()) }
             )
         }
     }
 
-    // Color personalizado (tono, saturación y brillo)
-    val hsvInicial = remember(colorActual) {
-        val hsv = FloatArray(3)
-        android.graphics.Color.colorToHSV((colorActual ?: VerdePredeterminado.toArgb()), hsv)
-        hsv
+    // ---- Color personalizado (plegable) ----
+    var abierto by remember { mutableStateOf(false) }
+    TextButton(onClick = { abierto = !abierto }, modifier = Modifier.fillMaxWidth()) {
+        Icon(if (abierto) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore, contentDescription = null)
+        Spacer(Modifier.width(8.dp))
+        Text("Color personalizado")
     }
-    var tono by remember(colorActual) { mutableFloatStateOf(hsvInicial[0]) }
-    var saturacion by remember(colorActual) { mutableFloatStateOf(hsvInicial[1]) }
-    var brillo by remember(colorActual) { mutableFloatStateOf(hsvInicial[2]) }
-    val personalizado = Color.hsv(tono, saturacion.coerceIn(0f, 1f), brillo.coerceIn(0f, 1f))
+    AnimatedVisibility(visible = abierto) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            val hsvInicial = remember(colorActual) {
+                val hsv = FloatArray(3)
+                android.graphics.Color.colorToHSV(colorActual ?: VerdePredeterminado.toArgb(), hsv)
+                hsv
+            }
+            var tono by remember(colorActual) { mutableFloatStateOf(hsvInicial[0]) }
+            var saturacion by remember(colorActual) { mutableFloatStateOf(hsvInicial[1].coerceAtLeast(0.4f)) }
+            var brillo by remember(colorActual) { mutableFloatStateOf(hsvInicial[2].coerceIn(0.3f, 1f)) }
+            val personalizado = Color.hsv(tono.coerceIn(0f, 360f), saturacion.coerceIn(0f, 1f), brillo.coerceIn(0f, 1f))
+            val arcoiris = remember { Brush.horizontalGradient(List(7) { Color.hsv(it * 60f, 1f, 1f) }) }
 
-    Text("Color personalizado", style = MaterialTheme.typography.titleSmall)
-    Box(
-        Modifier
-            .fillMaxWidth()
-            .height(40.dp)
-            .clip(RoundedCornerShape(12.dp))
-            .background(personalizado)
-            .border(BorderStroke(1.dp, MaterialTheme.colorScheme.outline), RoundedCornerShape(12.dp))
-    )
-    Column {
-        Text("Tono", style = MaterialTheme.typography.labelMedium)
-        Slider(value = tono, onValueChange = { tono = it }, valueRange = 0f..360f)
-        Text("Saturación", style = MaterialTheme.typography.labelMedium)
-        Slider(value = saturacion, onValueChange = { saturacion = it }, valueRange = 0f..1f)
-        Text("Brillo", style = MaterialTheme.typography.labelMedium)
-        Slider(value = brillo, onValueChange = { brillo = it }, valueRange = 0.15f..1f)
-    }
-    Button(onClick = { onCambiar(personalizado.toArgb()) }, modifier = Modifier.fillMaxWidth()) {
-        Text("Aplicar este color")
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .height(44.dp)
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(personalizado)
+                    .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(14.dp)),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    "Vista previa",
+                    color = if (personalizado.luminance() > 0.5f) Color.Black else Color.White,
+                    style = MaterialTheme.typography.labelLarge,
+                    textAlign = TextAlign.Center
+                )
+            }
+            Text("Tono", style = MaterialTheme.typography.labelMedium)
+            Box(Modifier.fillMaxWidth().height(36.dp), contentAlignment = Alignment.Center) {
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 10.dp)
+                        .height(14.dp)
+                        .clip(CircleShape)
+                        .background(arcoiris)
+                )
+                Slider(
+                    value = tono, onValueChange = { tono = it }, valueRange = 0f..360f,
+                    colors = SliderDefaults.colors(
+                        activeTrackColor = Color.Transparent,
+                        inactiveTrackColor = Color.Transparent,
+                        activeTickColor = Color.Transparent,
+                        inactiveTickColor = Color.Transparent
+                    )
+                )
+            }
+            Text("Intensidad", style = MaterialTheme.typography.labelMedium)
+            Slider(value = saturacion, onValueChange = { saturacion = it }, valueRange = 0.4f..1f)
+            Text("Luminosidad", style = MaterialTheme.typography.labelMedium)
+            Slider(value = brillo, onValueChange = { brillo = it }, valueRange = 0.3f..1f)
+            Button(onClick = { onCambiarColor(personalizado.toArgb()) }, modifier = Modifier.fillMaxWidth()) {
+                Text("Aplicar este color")
+            }
+        }
     }
     OutlinedButton(
-        onClick = { onCambiar(null) },
+        onClick = { onCambiarColor(null) },
         enabled = colorActual != null,
         modifier = Modifier.fillMaxWidth()
     ) { Text("Volver al verde predeterminado") }
 }
 
 @Composable
-private fun Muestra(color: Color, seleccionado: Boolean, descripcion: String, onClick: () -> Unit) {
-    Box(
+private fun Muestra(nombre: String, color: Color, seleccionado: Boolean, onClick: () -> Unit) {
+    val borde by animateColorAsState(
+        if (seleccionado) MaterialTheme.colorScheme.primary else Color.Transparent,
+        label = "borde"
+    )
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
-            .size(48.dp)
-            .clip(CircleShape)
-            .background(color)
-            .border(
-                width = if (seleccionado) 3.dp else 1.dp,
-                color = if (seleccionado) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.outline,
-                shape = CircleShape
-            )
-            .clickable(role = Role.Button, onClick = onClick)
-            .semantics { contentDescription = descripcion },
-        contentAlignment = Alignment.Center
+            .width(68.dp)
+            .clip(RoundedCornerShape(16.dp))
+            .clickable(role = Role.RadioButton, onClick = onClick)
+            .semantics { contentDescription = "Color $nombre" }
+            .padding(vertical = 4.dp)
     ) {
-        if (seleccionado) {
-            Icon(
-                Icons.Filled.Check,
-                contentDescription = null,
-                tint = if (color.luminance() > 0.5f) Color.Black else Color.White
-            )
+        Box(
+            modifier = Modifier
+                .size(52.dp)
+                .border(3.dp, borde, CircleShape)
+                .padding(5.dp)
+                .clip(CircleShape)
+                .background(color),
+            contentAlignment = Alignment.Center
+        ) {
+            if (seleccionado) {
+                Icon(
+                    Icons.Filled.Check,
+                    contentDescription = null,
+                    tint = if (color.luminance() > 0.5f) Color.Black else Color.White
+                )
+            }
         }
+        Text(
+            nombre,
+            style = MaterialTheme.typography.labelSmall,
+            color = if (seleccionado) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1
+        )
     }
 }

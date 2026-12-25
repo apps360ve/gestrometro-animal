@@ -50,6 +50,8 @@ fun ConfigScreen(
     onAbrirLegal: () -> Unit,
     colorActual: Int?,
     onCambiarColor: (Int?) -> Unit,
+    modoActual: Int,
+    onCambiarModo: (Int) -> Unit,
     ocupado: Boolean,
     onExportar: (destino: Uri, alTerminar: (String) -> Unit) -> Unit,
     onImportar: (origen: Uri, reemplazar: Boolean, alTerminar: (String) -> Unit) -> Unit,
@@ -83,8 +85,8 @@ fun ConfigScreen(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        TarjetaConfig("Color de la aplicación") {
-            SelectorColorApp(colorActual, onCambiarColor)
+        TarjetaConfig("Apariencia") {
+            SelectorApariencia(modoActual, onCambiarModo, colorActual, onCambiarColor)
         }
 
         if (BuildConfig.ACTUALIZADOR) {

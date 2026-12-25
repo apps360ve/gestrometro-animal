@@ -14,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.compose.ui.graphics.Color as ComposeColor
+import com.gestrometro.animal.data.Preferencias
 import com.gestrometro.animal.ui.GestrometroRoot
 import com.gestrometro.animal.ui.theme.GestrometroTheme
 
@@ -26,7 +27,13 @@ class MainActivity : ComponentActivity() {
         setContent {
             val vm: MainViewModel = viewModel()
             val colorTema by vm.colorTema.collectAsStateWithLifecycle()
-            GestrometroTheme(semilla = colorTema?.let { ComposeColor(it) }) {
+            val modoTema by vm.modoTema.collectAsStateWithLifecycle()
+            val oscuro = when (modoTema) {
+                Preferencias.MODO_OSCURO -> true
+                Preferencias.MODO_CLARO -> false
+                else -> null
+            }
+            GestrometroTheme(semilla = colorTema?.let { ComposeColor(it) }, modoOscuro = oscuro) {
                 Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                     GestrometroRoot()
                 }

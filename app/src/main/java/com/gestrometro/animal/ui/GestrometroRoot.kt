@@ -79,6 +79,7 @@ fun GestrometroRoot(vm: MainViewModel = viewModel()) {
     val estadisticas by vm.estadisticas.collectAsStateWithLifecycle()
     var filtroLista by rememberSaveable { mutableStateOf(FiltroAnimales.TODOS) }
     val colorTema by vm.colorTema.collectAsStateWithLifecycle()
+    val modoTema by vm.modoTema.collectAsStateWithLifecycle()
     val controles by vm.controles.collectAsStateWithLifecycle()
     val actualizador: ActualizacionViewModel = viewModel()
     LaunchedEffect(Unit) { actualizador.buscar(manual = false) }
@@ -239,6 +240,8 @@ fun GestrometroRoot(vm: MainViewModel = viewModel()) {
                     onAbrirLegal = { pantalla = Pantalla.LEGAL },
                     colorActual = colorTema,
                     onCambiarColor = vm::cambiarColorTema,
+                    modoActual = modoTema,
+                    onCambiarModo = vm::cambiarModoTema,
                     ocupado = ocupado,
                     onExportar = vm::exportarExcel,
                     onImportar = vm::importarExcel,
