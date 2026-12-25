@@ -101,7 +101,7 @@ fun LegalScreen(onBorrarTodo: (alTerminar: () -> Unit) -> Unit, modifier: Modifi
 
         TarjetaConfig("Acerca de") {
             Text("Gestrómetro Animal $version", fontWeight = FontWeight.SemiBold)
-            Text("Desarrollada por Apps 360 Ve", style = MaterialTheme.typography.bodyMedium)
+            Text("Desarrollada por AP", style = MaterialTheme.typography.bodyMedium)
             TextButton(onClick = {
                 abrirEnlace(
                     contexto,
