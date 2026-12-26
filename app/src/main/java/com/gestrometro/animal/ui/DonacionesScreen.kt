@@ -54,6 +54,9 @@ private val TRANSFERENCIA = listOf(
 private fun texto(titulo: String, datos: List<Dato>) =
     titulo + "\n" + datos.joinToString("\n") { "${it.etiqueta}: ${it.valor}" }
 
+private const val TRANSFERENCIA_RAPIDA =
+    "Banco Venezolano de Crédito\nAlexy Jose Perez Perez\nV-27029576 01040019860190162931"
+
 private const val PAGO_MOVIL_RAPIDO = "0104 04262785648 27029576"
 
 /** Pantalla «Apoyar la app»: solo se muestra en la versión descargada fuera de Google Play. */
@@ -98,7 +101,7 @@ fun DonacionesScreen(modifier: Modifier = Modifier) {
             Datos(PAGO_MOVIL, ::copiar)
         }
         TarjetaConfig("Venezuela · Transferencia") {
-            BotonCopiarTodo { copiar(texto("TRANSFERENCIA (VENEZUELA)", TRANSFERENCIA)) }
+            BotonCopiarTodo { copiar(TRANSFERENCIA_RAPIDA) }
             Datos(TRANSFERENCIA, ::copiar)
         }
 
