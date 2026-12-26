@@ -13,8 +13,8 @@ android {
         applicationId = "com.gestrometro.animal"
         minSdk = 26
         targetSdk = 36
-        versionCode = 11
-        versionName = "2.8"
+        versionCode = 12
+        versionName = "2.8.1"
 
         // Carpeta pública (Supabase Storage) donde se publican version.json y el APK de las actualizaciones.
         buildConfigField(

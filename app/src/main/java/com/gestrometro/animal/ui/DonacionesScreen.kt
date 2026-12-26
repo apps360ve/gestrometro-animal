@@ -11,7 +11,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ContentCopy
-import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -32,11 +31,11 @@ private val BINANCE = listOf(Dato("Binance ID", "87205556"))
 
 private val USA = listOf(
     Dato("Beneficiario", "Alexy Jose Perez Perez"),
-    Dato("Banco", "Lead Bank", copiable = false),
-    Dato("Tipo de cuenta", "Corriente (USD)", copiable = false),
+    Dato("Banco", "Lead Bank"),
+    Dato("Tipo de cuenta", "Corriente (USD)"),
     Dato("Número de cuenta", "212547455664"),
     Dato("Routing", "101019644"),
-    Dato("Dirección del banco", "1801 Main St., Kansas City, MO 64108", copiable = false)
+    Dato("Dirección del banco", "1801 Main St., Kansas City, MO 64108")
 )
 
 private val PAGO_MOVIL = listOf(
@@ -90,26 +89,8 @@ fun DonacionesScreen(modifier: Modifier = Modifier) {
             modifier = Modifier.fillMaxWidth()
         )
 
-        Button(
-            onClick = {
-                copiar(
-                    listOf(
-                        texto("BINANCE PAY", BINANCE),
-                        texto("CUENTA USD (EE. UU.)", USA),
-                        texto("PAGO MÓVIL (VENEZUELA)", PAGO_MOVIL),
-                        texto("TRANSFERENCIA (VENEZUELA)", TRANSFERENCIA)
-                    ).joinToString("\n\n")
-                )
-            },
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Icon(Icons.Filled.ContentCopy, contentDescription = null)
-            Text("  Copiar todos los datos")
-        }
-
         TarjetaConfig("Binance Pay") { Datos(BINANCE, ::copiar) }
         TarjetaConfig("Cuenta en USD (EE. UU.)") {
-            BotonCopiarTodo { copiar(texto("CUENTA USD (EE. UU.)", USA)) }
             Datos(USA, ::copiar)
         }
         TarjetaConfig("Venezuela · Pago móvil") {
