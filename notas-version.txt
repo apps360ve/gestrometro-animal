@@ -1,2 +1,2 @@
-• Desarrollador mostrado como AP.
+• Nueva pantalla "Apoyar la app" para donaciones voluntarias.
 • Modo nocturno y selector de color moderno.

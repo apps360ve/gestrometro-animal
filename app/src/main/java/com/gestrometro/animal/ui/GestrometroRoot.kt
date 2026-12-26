@@ -62,6 +62,7 @@ enum class Pantalla(val titulo: String) {
     ANIMALES("Todos los animales"),
     CONTROL("Control veterinario"),
     CONFIG("Configuración"),
+    DONAR("Apoyar la app"),
     FORMULARIO("Agregar nuevo animal"),
     LEGAL("Acerca de / Legal")
 }
@@ -136,6 +137,13 @@ fun GestrometroRoot(vm: MainViewModel = viewModel()) {
                     )
                 }
                 if (BuildConfig.ACTUALIZADOR) {
+                    // Solo en la versión fuera de Google Play (la de Play no pide donaciones).
+                    NavigationDrawerItem(
+                        label = { Text(Pantalla.DONAR.titulo) },
+                        selected = pantalla == Pantalla.DONAR,
+                        onClick = { ir(Pantalla.DONAR) },
+                        modifier = Modifier.padding(horizontal = 12.dp)
+                    )
                     NavigationDrawerItem(
                         label = { Text("Buscar actualización") },
                         selected = false,
@@ -247,6 +255,8 @@ fun GestrometroRoot(vm: MainViewModel = viewModel()) {
                     onImportar = vm::importarExcel,
                     modifier = modificador
                 )
+
+                Pantalla.DONAR -> DonacionesScreen(modifier = modificador)
 
                 Pantalla.LEGAL -> LegalScreen(onBorrarTodo = vm::borrarTodosLosRegistros, modifier = modificador)
             }
