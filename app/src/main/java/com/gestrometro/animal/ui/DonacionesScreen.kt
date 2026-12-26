@@ -29,8 +29,11 @@ private class Dato(val etiqueta: String, val valor: String, val copiable: Boolea
 
 private val BINANCE = listOf(Dato("Binance ID", "87205556"))
 
+private val AIRTM = listOf(Dato("Usuario", "alexyp"))
+
 private val USA = listOf(
     Dato("Beneficiario", "Alexy Jose Perez Perez"),
+    Dato("Dirección del beneficiario", "Buena Vista, Trujillo, Venezuela, Buena Vista, TRUJILLO 3101, VE"),
     Dato("Banco", "Lead Bank"),
     Dato("Tipo de cuenta", "Corriente (USD)"),
     Dato("Número de cuenta", "212547455664"),
@@ -93,6 +96,7 @@ fun DonacionesScreen(modifier: Modifier = Modifier) {
         )
 
         TarjetaConfig("Binance Pay") { Datos(BINANCE, ::copiar) }
+        TarjetaConfig("Airtm") { Datos(AIRTM, ::copiar) }
         TarjetaConfig("Cuenta en USD (EE. UU.)") {
             Datos(USA, ::copiar)
         }
