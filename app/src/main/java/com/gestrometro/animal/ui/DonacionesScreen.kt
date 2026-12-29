@@ -1,7 +1,24 @@
 package com.gestrometro.animal.ui
 
 import android.widget.Toast
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -47,19 +64,6 @@ private val PAGO_MOVIL = listOf(
     Dato("Teléfono", "0426-2785648", copia = "04262785648")
 )
 
-private val TRANSFERENCIA = listOf(
-    Dato("Banco", "Banco Venezolano de Crédito", copiable = false),
-    Dato("Titular", "Alexy Jose Perez Perez", copiable = false),
-    Dato("Cédula", "V-27029576", copiable = false),
-    Dato("Número de cuenta", "01040019860190162931")
-)
-
-private fun texto(titulo: String, datos: List<Dato>) =
-    titulo + "\n" + datos.joinToString("\n") { "${it.etiqueta}: ${it.valor}" }
-
-private const val TRANSFERENCIA_RAPIDA =
-    "Banco Venezolano de Crédito\nAlexy Jose Perez Perez\nV-27029576 01040019860190162931"
-
 private const val PAGO_MOVIL_RAPIDO = "0104 04262785648 27029576"
 
 /** Pantalla «Apoyar la app»: solo se muestra en la versión descargada fuera de Google Play. */
@@ -72,6 +76,8 @@ fun DonacionesScreen(modifier: Modifier = Modifier) {
         Toast.makeText(contexto, "Copiado", Toast.LENGTH_SHORT).show()
     }
 
+    var abierto by rememberSaveable { mutableStateOf(false) }
+
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -79,34 +85,33 @@ fun DonacionesScreen(modifier: Modifier = Modifier) {
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        Text("🐄💚", style = MaterialTheme.typography.displaySmall, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
-        Text(
-            "Ayuda a mantener Gestrómetro Animal",
-            style = MaterialTheme.typography.titleLarge,
-            modifier = Modifier.fillMaxWidth(),
-            textAlign = TextAlign.Center
-        )
-        Text(
-            "La app es gratuita. Si te sirve y quieres colaborar para que siga actualizándose, " +
-                "puedes hacer una donación voluntaria. ¡Gracias!",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth()
-        )
-
-        TarjetaConfig("Binance Pay") { Datos(BINANCE, ::copiar) }
-        TarjetaConfig("Airtm") { Datos(AIRTM, ::copiar) }
-        TarjetaConfig("Cuenta en USD (EE. UU.)") {
-            Datos(USA, ::copiar)
+        Text("💛", fontSize = 64.sp, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
+        TerminalMensaje()
+        Button(
+            onClick = { abierto = !abierto },
+            modifier = Modifier.fillMaxWidth().height(56.dp),
+            shape = RoundedCornerShape(20.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFF2D35B), contentColor = Color(0xFF2B2B2B))
+        ) {
+            Text(if (abierto) "Ocultar formas de colaborar" else "Colaborar 🙌", style = MaterialTheme.typography.titleMedium)
         }
-        TarjetaConfig("Venezuela · Pago móvil") {
-            BotonCopiarTodo { copiar(PAGO_MOVIL_RAPIDO) }
-            Datos(PAGO_MOVIL, ::copiar)
-        }
-        TarjetaConfig("Venezuela · Transferencia") {
-            BotonCopiarTodo { copiar(TRANSFERENCIA_RAPIDA) }
-            Datos(TRANSFERENCIA, ::copiar)
+        AnimatedVisibility(visible = abierto) {
+            Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                Text(
+                    "Elige la forma que te quede más cómoda. Toca «Copiar» y pega el dato en tu app de pagos.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth()
+                )
+                TarjetaConfig("Binance Pay") { Datos(BINANCE, ::copiar) }
+                TarjetaConfig("Airtm") { Datos(AIRTM, ::copiar) }
+                TarjetaConfig("Cuenta en USD (EE. UU.)") { Datos(USA, ::copiar) }
+                TarjetaConfig("Venezuela · Pago móvil") {
+                    BotonCopiarTodo { copiar(PAGO_MOVIL_RAPIDO) }
+                    Datos(PAGO_MOVIL, ::copiar)
+                }
+            }
         }
 
         Text(
@@ -115,6 +120,36 @@ fun DonacionesScreen(modifier: Modifier = Modifier) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp)
+        )
+    }
+}
+
+@Composable
+private fun TerminalMensaje() {
+    val verde = Color(0xFF4ADE80)
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(20.dp))
+            .background(Color(0xFF0F1115))
+    ) {
+        Row(
+            Modifier.fillMaxWidth().background(Color(0xFF1B1E24)).padding(horizontal = 16.dp, vertical = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            listOf(Color(0xFFFF5F57), Color(0xFFFEBC2E), Color(0xFF28C840)).forEach {
+                Box(Modifier.size(12.dp).clip(CircleShape).background(it))
+            }
+        }
+        Text(
+            "$ Detestamos la experiencia que causan los anuncios, y nos comprometemos a no ponerlos nunca en la app.\n\n" +
+                "$ Mantener Gestrómetro Animal (actualizaciones y mejoras) lo pagamos nosotros mismos; no tenemos patrocinadores.\n\n" +
+                "$ Si Gestrómetro Animal te sirve, colabora con lo que quieras y ayúdanos a mantenerla.",
+            color = verde,
+            fontFamily = FontFamily.Monospace,
+            fontSize = 14.sp,
+            lineHeight = 24.sp,
+            modifier = Modifier.padding(16.dp)
         )
     }
 }

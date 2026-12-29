@@ -1,2 +1,2 @@
-• Nueva pantalla "Apoyar la app" para donaciones voluntarias.
-• Modo nocturno y selector de color moderno.
+• Nueva pantalla de apoyo con mensaje y botón Colaborar.
+• Foto de la especie más compacta en la calculadora.

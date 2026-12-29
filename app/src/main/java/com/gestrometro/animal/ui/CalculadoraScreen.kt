@@ -138,8 +138,8 @@ fun CalculadoraScreen(
                     emoji = especieElegida.emoji,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(170.dp),
-                    tamanoEmoji = 72.sp
+                        .height(88.dp),
+                    tamanoEmoji = 44.sp
                 )
                 Text(
                     "Foto referencial: ${especieElegida.nombre}",
