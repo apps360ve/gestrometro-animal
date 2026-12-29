@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="especie_vaca">Cow</string>
+    <string name="especie_caballo">Horse (Mare)</string>
+    <string name="especie_burra">Donkey (Jenny)</string>
+    <string name="especie_cerda">Sow</string>
+    <string name="especie_oveja">Ewe</string>
+    <string name="especie_cabra">Goat</string>
+    <string name="especie_coneja">Doe rabbit</string>
+    <string name="especie_perra">Dog (Bitch)</string>
+    <string name="especie_gata">Cat (Queen)</string>
+    <string name="especie_hamster">Hamster</string>
+    <string name="especie_bufala">Buffalo (Cow)</string>
+    <string name="especie_cuy">Guinea pig</string>
+    <string name="especie_alpaca">Alpaca</string>
+    <string name="especie_personalizada">Custom</string>
+    <plurals name="dias_n">
+        <item quantity="one">%d day</item>
+        <item quantity="other">%d days</item>
+    </plurals>
+</resources>

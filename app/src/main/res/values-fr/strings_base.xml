@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="especie_vaca">Vache</string>
+    <string name="especie_caballo">Cheval (Jument)</string>
+    <string name="especie_burra">Ânesse</string>
+    <string name="especie_cerda">Truie</string>
+    <string name="especie_oveja">Brebis</string>
+    <string name="especie_cabra">Chèvre</string>
+    <string name="especie_coneja">Lapine</string>
+    <string name="especie_perra">Chienne</string>
+    <string name="especie_gata">Chatte</string>
+    <string name="especie_hamster">Hamster</string>
+    <string name="especie_bufala">Bufflonne</string>
+    <string name="especie_cuy">Cochon d\'Inde</string>
+    <string name="especie_alpaca">Alpaga</string>
+    <string name="especie_personalizada">Personnalisée</string>
+    <plurals name="dias_n">
+        <item quantity="one">%d jour</item>
+        <item quantity="other">%d jours</item>
+    </plurals>
+</resources>

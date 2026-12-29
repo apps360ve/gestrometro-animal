@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="especie_vaca">Vaca</string>
+    <string name="especie_caballo">Caballo (Yegua)</string>
+    <string name="especie_burra">Burra</string>
+    <string name="especie_cerda">Cerda</string>
+    <string name="especie_oveja">Oveja</string>
+    <string name="especie_cabra">Cabra / Chiva</string>
+    <string name="especie_coneja">Coneja</string>
+    <string name="especie_perra">Perra</string>
+    <string name="especie_gata">Gata</string>
+    <string name="especie_hamster">Hámster</string>
+    <string name="especie_bufala">Búfala</string>
+    <string name="especie_cuy">Cuy</string>
+    <string name="especie_alpaca">Alpaca</string>
+    <string name="especie_personalizada">Personalizada</string>
+    <plurals name="dias_n">
+        <item quantity="one">%d día</item>
+        <item quantity="other">%d días</item>
+    </plurals>
+</resources>
