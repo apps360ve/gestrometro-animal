@@ -1,5 +1,6 @@
 package com.gestrometro.animal.ui
 
+import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
@@ -51,25 +52,27 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.gestrometro.animal.R
 import com.gestrometro.animal.data.Preferencias
 import com.gestrometro.animal.ui.theme.VerdePredeterminado
 
-private class ColorPreset(val nombre: String, val color: Color, val predeterminado: Boolean = false)
+private class ColorPreset(@StringRes val nombre: Int, val color: Color, val predeterminado: Boolean = false)
 
 private val PRESETS = listOf(
-    ColorPreset("Verde", VerdePredeterminado, predeterminado = true),
-    ColorPreset("Azul", Color(0xFF1565C0)),
-    ColorPreset("Morado", Color(0xFF6A1B9A)),
-    ColorPreset("Rosa", Color(0xFFD81B60)),
-    ColorPreset("Rojo", Color(0xFFC62828)),
-    ColorPreset("Naranja", Color(0xFFEF6C00)),
-    ColorPreset("Amarillo", Color(0xFFFDD835)),
-    ColorPreset("Grafito", Color(0xFF37474F))
+    ColorPreset(R.string.color_verde, VerdePredeterminado, predeterminado = true),
+    ColorPreset(R.string.color_azul, Color(0xFF1565C0)),
+    ColorPreset(R.string.color_morado, Color(0xFF6A1B9A)),
+    ColorPreset(R.string.color_rosa, Color(0xFFD81B60)),
+    ColorPreset(R.string.color_rojo, Color(0xFFC62828)),
+    ColorPreset(R.string.color_naranja, Color(0xFFEF6C00)),
+    ColorPreset(R.string.color_amarillo, Color(0xFFFDD835)),
+    ColorPreset(R.string.color_grafito, Color(0xFF37474F))
 )
 
 /**
@@ -85,11 +88,11 @@ fun SelectorApariencia(
     onCambiarColor: (Int?) -> Unit
 ) {
     // ---- Modo de pantalla ----
-    Text("Modo de pantalla", style = MaterialTheme.typography.titleSmall)
+    Text(stringResource(R.string.color_modo_pantalla), style = MaterialTheme.typography.titleSmall)
     val modos = listOf(
-        Triple(Preferencias.MODO_SISTEMA, "Sistema", Icons.Filled.SettingsBrightness),
-        Triple(Preferencias.MODO_CLARO, "Claro", Icons.Filled.LightMode),
-        Triple(Preferencias.MODO_OSCURO, "Nocturno", Icons.Filled.DarkMode)
+        Triple(Preferencias.MODO_SISTEMA, stringResource(R.string.color_modo_sistema), Icons.Filled.SettingsBrightness),
+        Triple(Preferencias.MODO_CLARO, stringResource(R.string.color_modo_claro), Icons.Filled.LightMode),
+        Triple(Preferencias.MODO_OSCURO, stringResource(R.string.color_modo_nocturno), Icons.Filled.DarkMode)
     )
     SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
         modos.forEachIndexed { i, (valor, texto, icono) ->
@@ -106,16 +109,16 @@ fun SelectorApariencia(
     }
     Text(
         when (modoActual) {
-            Preferencias.MODO_CLARO -> "Fondo claro siempre."
-            Preferencias.MODO_OSCURO -> "Fondo oscuro siempre: descansa la vista de noche y ahorra batería."
-            else -> "Sigue el modo claro u oscuro de tu teléfono."
+            Preferencias.MODO_CLARO -> stringResource(R.string.color_desc_claro)
+            Preferencias.MODO_OSCURO -> stringResource(R.string.color_desc_nocturno)
+            else -> stringResource(R.string.color_desc_sistema)
         },
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant
     )
 
     // ---- Color de la app ----
-    Text("Color de la aplicación", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 4.dp))
+    Text(stringResource(R.string.color_color_app), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 4.dp))
     FlowRow(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
@@ -124,7 +127,7 @@ fun SelectorApariencia(
         PRESETS.forEach { p ->
             val seleccionado = if (p.predeterminado) colorActual == null else colorActual == p.color.toArgb()
             Muestra(
-                nombre = p.nombre,
+                nombre = stringResource(p.nombre),
                 color = p.color,
                 seleccionado = seleccionado,
                 onClick = { onCambiarColor(if (p.predeterminado) null else p.color.toArgb()) }
@@ -137,7 +140,7 @@ fun SelectorApariencia(
     TextButton(onClick = { abierto = !abierto }, modifier = Modifier.fillMaxWidth()) {
         Icon(if (abierto) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore, contentDescription = null)
         Spacer(Modifier.width(8.dp))
-        Text("Color personalizado")
+        Text(stringResource(R.string.color_personalizado))
     }
     AnimatedVisibility(visible = abierto) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -162,13 +165,13 @@ fun SelectorApariencia(
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    "Vista previa",
+                    stringResource(R.string.color_vista_previa),
                     color = if (personalizado.luminance() > 0.5f) Color.Black else Color.White,
                     style = MaterialTheme.typography.labelLarge,
                     textAlign = TextAlign.Center
                 )
             }
-            Text("Tono", style = MaterialTheme.typography.labelMedium)
+            Text(stringResource(R.string.color_tono), style = MaterialTheme.typography.labelMedium)
             Box(Modifier.fillMaxWidth().height(36.dp), contentAlignment = Alignment.Center) {
                 Box(
                     Modifier
@@ -188,12 +191,12 @@ fun SelectorApariencia(
                     )
                 )
             }
-            Text("Intensidad", style = MaterialTheme.typography.labelMedium)
+            Text(stringResource(R.string.color_intensidad), style = MaterialTheme.typography.labelMedium)
             Slider(value = saturacion, onValueChange = { saturacion = it }, valueRange = 0.4f..1f)
-            Text("Luminosidad", style = MaterialTheme.typography.labelMedium)
+            Text(stringResource(R.string.color_luminosidad), style = MaterialTheme.typography.labelMedium)
             Slider(value = brillo, onValueChange = { brillo = it }, valueRange = 0.3f..1f)
             Button(onClick = { onCambiarColor(personalizado.toArgb()) }, modifier = Modifier.fillMaxWidth()) {
-                Text("Aplicar este color")
+                Text(stringResource(R.string.color_aplicar))
             }
         }
     }
@@ -201,7 +204,7 @@ fun SelectorApariencia(
         onClick = { onCambiarColor(null) },
         enabled = colorActual != null,
         modifier = Modifier.fillMaxWidth()
-    ) { Text("Volver al verde predeterminado") }
+    ) { Text(stringResource(R.string.color_volver_verde)) }
 }
 
 @Composable
@@ -210,13 +213,14 @@ private fun Muestra(nombre: String, color: Color, seleccionado: Boolean, onClick
         if (seleccionado) MaterialTheme.colorScheme.primary else Color.Transparent,
         label = "borde"
     )
+    val descripcion = stringResource(R.string.color_desc_muestra, nombre)
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
             .width(68.dp)
             .clip(RoundedCornerShape(16.dp))
             .clickable(role = Role.RadioButton, onClick = onClick)
-            .semantics { contentDescription = "Color $nombre" }
+            .semantics { contentDescription = descripcion }
             .padding(vertical = 4.dp)
     ) {
         Box(

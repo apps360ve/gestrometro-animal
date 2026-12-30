@@ -12,6 +12,7 @@ import com.gestrometro.animal.data.Animal
 import com.gestrometro.animal.data.AnimalRepository
 import com.gestrometro.animal.data.AppDatabase
 import com.gestrometro.animal.data.ControlVet
+import com.gestrometro.animal.data.Idioma
 import com.gestrometro.animal.data.Preferencias
 import com.gestrometro.animal.domain.Especies
 import com.gestrometro.animal.domain.PerfilGestacion
@@ -146,6 +147,10 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    /** Texto traducido al idioma elegido en la app (para mensajes fuera de composables). */
+    private fun t(id: Int, vararg args: Any): String =
+        Idioma.envolver(getApplication<Application>()).getString(id, *args)
+
     private fun diasAnticipacion() = Preferencias.diasAnticipacion(getApplication())
 
     private fun nuevoAnimal(
@@ -259,9 +264,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                         ?: throw java.io.IOException("Sin salida")
                     ExcelBackup.exportar(contexto, lista, controles, salida)
                 }
-                "Respaldo guardado con ${lista.size} animal(es) y ${controles.size} control(es) veterinario(s). Guarda ese archivo en un lugar seguro (por ejemplo, tu correo o la nube)."
+                t(R.string.vm_respaldo_ok, lista.size, controles.size)
             } catch (e: Exception) {
-                "No se pudo guardar el respaldo. Intenta de nuevo o elige otra carpeta."
+                t(R.string.vm_respaldo_error)
             }
             _ocupado.value = false
             alTerminar(mensaje)
@@ -281,7 +286,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             val mensaje = try {
                 val lectura = withContext(Dispatchers.IO) { ExcelBackup.leer(contexto, origen) }
                 if (lectura.filas.isEmpty()) {
-                    "El archivo no tiene registros válidos para importar." +
+                    t(R.string.vm_importar_vacio) +
                         resumenErrores(lectura.errores)
                 } else {
                     if (reemplazar) borrarTodoInterno()
@@ -310,15 +315,15 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                         controlesNuevos++
                     }
                     buildString {
-                        append("Se importaron $nuevos animal(es) y $controlesNuevos control(es) veterinario(s).")
-                        if (repetidos > 0) append(" Se omitieron $repetidos animal(es) que ya existían.")
+                        append(t(R.string.vm_importar_ok, nuevos, controlesNuevos))
+                        if (repetidos > 0) append(" ").append(t(R.string.vm_importar_omitidos, repetidos))
                         append(resumenErrores(lectura.errores))
                     }
                 }
             } catch (e: ArchivoNoValido) {
-                e.message ?: "El archivo no es válido."
+                e.message ?: t(R.string.vm_importar_archivo_invalido)
             } catch (e: Exception) {
-                "No se pudo importar el archivo. Verifica que sea un respaldo de Gestrómetro Animal."
+                t(R.string.vm_importar_error)
             }
             _ocupado.value = false
             alTerminar(mensaje)
@@ -327,7 +332,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     private fun resumenErrores(errores: List<String>): String =
         if (errores.isEmpty()) "" else
-            "\n\nNo se importaron ${errores.size} fila(s):\n" + errores.take(5).joinToString("\n") +
+            "\n\n" + t(R.string.vm_importar_filas_error, errores.size) + "\n" + errores.take(5).joinToString("\n") +
                 if (errores.size > 5) "\n…" else ""
 
     private suspend fun guardarFoto(bytes: ByteArray): String? = withContext(Dispatchers.IO) {

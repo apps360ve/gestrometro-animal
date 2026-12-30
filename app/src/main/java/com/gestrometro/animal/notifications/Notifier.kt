@@ -11,6 +11,8 @@ import androidx.core.app.NotificationManagerCompat
 import com.gestrometro.animal.MainActivity
 import com.gestrometro.animal.R
 import com.gestrometro.animal.data.Animal
+import com.gestrometro.animal.data.Idioma
+import com.gestrometro.animal.domain.Especies
 import com.gestrometro.animal.domain.aFecha
 import com.gestrometro.animal.domain.corto
 import java.time.LocalDate
@@ -19,11 +21,36 @@ import java.time.temporal.ChronoUnit
 object Notifier {
 
     const val CANAL_ID = "partos_recordatorios"
-    private const val CANAL_NOMBRE = "Alertas de Parto"
+
+    /** Nombre de la especie en el idioma de la app (las personalizadas se muestran tal cual). */
+    private fun nombreEspecie(ctx: Context, nombreGuardado: String): String {
+        val res = when (Especies.porNombre(nombreGuardado)?.id) {
+            "vaca" -> R.string.especie_vaca
+            "caballo" -> R.string.especie_caballo
+            "burra" -> R.string.especie_burra
+            "cerda" -> R.string.especie_cerda
+            "oveja" -> R.string.especie_oveja
+            "cabra" -> R.string.especie_cabra
+            "coneja" -> R.string.especie_coneja
+            "perra" -> R.string.especie_perra
+            "gata" -> R.string.especie_gata
+            "hamster" -> R.string.especie_hamster
+            "bufala" -> R.string.especie_bufala
+            "cuy" -> R.string.especie_cuy
+            "alpaca" -> R.string.especie_alpaca
+            else -> return nombreGuardado
+        }
+        return ctx.getString(res)
+    }
 
     fun crearCanal(context: Context) {
-        val canal = NotificationChannel(CANAL_ID, CANAL_NOMBRE, NotificationManager.IMPORTANCE_HIGH).apply {
-            description = "Avisos cuando se acerca la fecha probable de parto"
+        val ctx = Idioma.envolver(context)
+        val canal = NotificationChannel(
+            CANAL_ID,
+            ctx.getString(R.string.notif_canal_nombre),
+            NotificationManager.IMPORTANCE_HIGH
+        ).apply {
+            description = ctx.getString(R.string.notif_canal_descripcion)
         }
         context.getSystemService(NotificationManager::class.java).createNotificationChannel(canal)
     }
@@ -38,9 +65,15 @@ object Notifier {
         val fechaParto = animal.fechaProbableParto.aFecha()
         val dias = ChronoUnit.DAYS.between(LocalDate.now(), fechaParto)
             .toInt().coerceAtLeast(0)
-        val texto = "⚠️ Parto cercano: ${animal.titulo} (${animal.especie}) está a unos " +
-            "$dias días de su fecha probable de parto (${fechaParto.corto()}). " +
-            "Prepara el área de parición."
+        val ctx = Idioma.envolver(context)
+        val texto = ctx.resources.getQuantityString(
+            R.plurals.notif_parto_texto,
+            dias,
+            animal.titulo,
+            nombreEspecie(ctx, animal.especie),
+            dias,
+            fechaParto.corto()
+        )
 
         val abrir = PendingIntent.getActivity(
             context,
@@ -51,7 +84,7 @@ object Notifier {
 
         val notificacion = NotificationCompat.Builder(context, CANAL_ID)
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle("Alertas de Parto")
+            .setContentTitle(ctx.getString(R.string.notif_canal_nombre))
             .setContentText(texto)
             .setStyle(NotificationCompat.BigTextStyle().bigText(texto))
             .setPriority(NotificationCompat.PRIORITY_HIGH)

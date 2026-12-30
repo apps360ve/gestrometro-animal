@@ -53,55 +53,47 @@ fun LegalScreen(onBorrarTodo: (alTerminar: () -> Unit) -> Unit, modifier: Modifi
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        TarjetaConfig("Política de privacidad") {
+        TarjetaConfig(stringResource(R.string.legal_privacidad_titulo)) {
             Text(
-                "Consulta cómo Gestrómetro Animal gestiona tu información. No recopilamos ni compartimos tus datos.",
+                stringResource(R.string.legal_privacidad_texto),
                 style = MaterialTheme.typography.bodyMedium
             )
             Text(urlPolitica, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
             Button(
                 onClick = { abrirEnlace(contexto, intentWeb(urlPolitica)) },
                 modifier = Modifier.fillMaxWidth()
-            ) { Text("Abrir política de privacidad") }
+            ) { Text(stringResource(R.string.legal_privacidad_abrir)) }
         }
 
-        TarjetaConfig("Almacenamiento local (sin conexión)") {
+        TarjetaConfig(stringResource(R.string.legal_almacenamiento_titulo)) {
             Text(
-                "Todos tus registros (especies, fechas de monta, aretes, nombres, notas, pesos, corrales, " +
-                    "fotos y recordatorios) se guardan únicamente en la base de datos interna de tu teléfono " +
-                    "(Room/SQLite). La aplicación funciona sin internet y no envía tu información a servidores, " +
-                    "terceros, anunciantes ni plataformas de análisis. Si exportas un respaldo en Excel, el " +
-                    "archivo se guarda donde tú elijas y solo tú decides con quién compartirlo.",
+                stringResource(R.string.legal_almacenamiento_texto),
                 style = MaterialTheme.typography.bodyMedium
             )
         }
 
-        TarjetaConfig("Borrar todos mis registros") {
+        TarjetaConfig(stringResource(R.string.legal_borrar_titulo)) {
             Text(
-                "Elimina de este teléfono todos los animales, sus fotos guardadas y sus alertas de parto. " +
-                    "Esta acción no se puede deshacer.",
+                stringResource(R.string.legal_borrar_texto),
                 style = MaterialTheme.typography.bodyMedium
             )
             OutlinedButton(
                 onClick = { confirmarBorrado = true },
                 colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
                 modifier = Modifier.fillMaxWidth()
-            ) { Text("Borrar todos los registros") }
+            ) { Text(stringResource(R.string.legal_borrar_boton)) }
         }
 
-        TarjetaConfig("Aviso veterinario") {
+        TarjetaConfig(stringResource(R.string.legal_aviso_titulo)) {
             Text(
-                "Los cálculos de gestación, los rangos de parto, los hitos y las fechas sugeridas son promedios " +
-                    "de referencia informativa. Varían según la raza, la edad, el número de crías y la salud de " +
-                    "la hembra, y no sustituyen el diagnóstico ni la atención de un médico veterinario. Ante " +
-                    "cualquier duda o signo de complicación, consulta con un profesional.",
+                stringResource(R.string.legal_aviso_texto),
                 style = MaterialTheme.typography.bodyMedium
             )
         }
 
-        TarjetaConfig("Acerca de") {
-            Text("Gestrómetro Animal $version", fontWeight = FontWeight.SemiBold)
-            Text("Desarrollada por AP", style = MaterialTheme.typography.bodyMedium)
+        TarjetaConfig(stringResource(R.string.legal_acerca_titulo)) {
+            Text(stringResource(R.string.legal_acerca_app_version, version), fontWeight = FontWeight.SemiBold)
+            Text(stringResource(R.string.legal_acerca_desarrollada), style = MaterialTheme.typography.bodyMedium)
             TextButton(onClick = {
                 abrirEnlace(
                     contexto,
@@ -114,21 +106,22 @@ fun LegalScreen(onBorrarTodo: (alTerminar: () -> Unit) -> Unit, modifier: Modifi
     }
 
     if (confirmarBorrado) {
+        val mensajeBorrado = stringResource(R.string.legal_borrado_toast)
         AlertDialog(
             onDismissRequest = { confirmarBorrado = false },
-            title = { Text("¿Borrar todos los registros?") },
+            title = { Text(stringResource(R.string.legal_dialogo_titulo)) },
             text = {
-                Text("Se eliminarán de este teléfono todos los animales, sus fotos y sus alertas. No se puede deshacer.")
+                Text(stringResource(R.string.legal_dialogo_texto))
             },
             confirmButton = {
                 TextButton(onClick = {
                     confirmarBorrado = false
                     onBorrarTodo {
-                        Toast.makeText(contexto, "Se borraron todos los registros.", Toast.LENGTH_LONG).show()
+                        Toast.makeText(contexto, mensajeBorrado, Toast.LENGTH_LONG).show()
                     }
-                }) { Text("Borrar todo", color = MaterialTheme.colorScheme.error) }
+                }) { Text(stringResource(R.string.legal_dialogo_confirmar), color = MaterialTheme.colorScheme.error) }
             },
-            dismissButton = { TextButton(onClick = { confirmarBorrado = false }) { Text("Cancelar") } }
+            dismissButton = { TextButton(onClick = { confirmarBorrado = false }) { Text(stringResource(R.string.legal_dialogo_cancelar)) } }
         )
     }
 }

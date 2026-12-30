@@ -47,12 +47,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.gestrometro.animal.CalcState
+import com.gestrometro.animal.R
 import com.gestrometro.animal.data.Animal
 import com.gestrometro.animal.data.Preferencias
 import com.gestrometro.animal.domain.aFecha
@@ -125,7 +127,7 @@ fun FormularioScreen(
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         // ---------- Identidad y Registro ----------
-        SeccionColapsable("Identidad y Registro", abiertaIdentidad, { abiertaIdentidad = !abiertaIdentidad }) {
+        SeccionColapsable(stringResource(R.string.form_seccion_identidad), abiertaIdentidad, { abiertaIdentidad = !abiertaIdentidad }) {
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
                 Box(
                     modifier = Modifier
@@ -137,7 +139,7 @@ fun FormularioScreen(
                     if (foto != null) {
                         AsyncImage(
                             model = foto,
-                            contentDescription = "Foto del animal",
+                            contentDescription = stringResource(R.string.form_foto_animal),
                             contentScale = ContentScale.Crop,
                             modifier = Modifier.fillMaxSize()
                         )
@@ -154,14 +156,14 @@ fun FormularioScreen(
                     }) {
                         Icon(Icons.Filled.CameraAlt, contentDescription = null)
                         Spacer(Modifier.size(8.dp))
-                        Text("Cámara")
+                        Text(stringResource(R.string.form_camara))
                     }
                     OutlinedButton(onClick = {
                         galeria.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
                     }) {
                         Icon(Icons.Filled.PhotoLibrary, contentDescription = null)
                         Spacer(Modifier.size(8.dp))
-                        Text("Galería")
+                        Text(stringResource(R.string.form_galeria))
                     }
                 }
             }
@@ -169,10 +171,10 @@ fun FormularioScreen(
             OutlinedTextField(
                 value = arete,
                 onValueChange = { arete = it },
-                label = { Text("Arete / Identificador *") },
+                label = { Text(stringResource(R.string.form_arete)) },
                 isError = intentoGuardar && arete.isBlank(),
                 supportingText = {
-                    if (intentoGuardar && arete.isBlank()) Text("Escribe el arete o identificador")
+                    if (intentoGuardar && arete.isBlank()) Text(stringResource(R.string.form_arete_error))
                 },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth()
@@ -180,22 +182,30 @@ fun FormularioScreen(
             OutlinedTextField(
                 value = nombre,
                 onValueChange = { nombre = it },
-                label = { Text("Nombre") },
+                label = { Text(stringResource(R.string.form_nombre)) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth()
             )
-            EtiquetaValor("Fecha de registro", (editar?.fechaRegistro?.takeIf { it > 0 }?.aFecha() ?: hoy).largo())
+            EtiquetaValor(stringResource(R.string.form_fecha_registro), (editar?.fechaRegistro?.takeIf { it > 0 }?.aFecha() ?: hoy).largo())
 
             EspecieSelector(calc, onCambioCalc)
 
             Desplegable(
-                etiqueta = "Tipo de servicio",
+                etiqueta = stringResource(R.string.form_tipo_servicio),
                 opciones = Animal.TIPOS_SERVICIO,
                 seleccionada = tipoServicio,
-                onSeleccion = { tipoServicio = it }
+                onSeleccion = { tipoServicio = it },
+                textoDe = { valor ->
+                    when (valor) {
+                        Animal.TIPO_INSEMINACION -> stringResource(R.string.form_servicio_inseminacion)
+                        Animal.TIPO_MONTA -> stringResource(R.string.form_servicio_monta)
+                        Animal.TIPO_NO_ESPECIFICADO -> stringResource(R.string.form_servicio_no_especificado)
+                        else -> valor
+                    }
+                }
             )
 
-            Text("Fecha de monta, servicio o inseminación", style = MaterialTheme.typography.labelLarge)
+            Text(stringResource(R.string.form_fecha_monta), style = MaterialTheme.typography.labelLarge)
             SelectorFecha(
                 fecha = calc.monta,
                 hoy = hoy,
@@ -204,17 +214,21 @@ fun FormularioScreen(
 
             if (resultado != null) {
                 Text(
-                    "Fecha probable de parto: ${resultado.fechaPromedio.largo()}",
+                    stringResource(R.string.form_fecha_probable_parto, resultado.fechaPromedio.largo()),
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.primary
                 )
                 Text(
-                    "Ventana: ${resultado.fechaMinima.corto()} – ${resultado.fechaMaxima.corto()}",
+                    stringResource(
+                        R.string.form_ventana,
+                        resultado.fechaMinima.corto(),
+                        resultado.fechaMaxima.corto()
+                    ),
                     style = MaterialTheme.typography.bodySmall
                 )
             } else {
                 Text(
-                    "Completa los datos de la especie personalizada.",
+                    stringResource(R.string.form_completa_personalizada),
                     color = MaterialTheme.colorScheme.error,
                     style = MaterialTheme.typography.bodySmall
                 )
@@ -223,8 +237,8 @@ fun FormularioScreen(
             if (editar != null) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text("En gestación", fontWeight = FontWeight.SemiBold)
-                        Text("Apágalo cuando ya haya parido", style = MaterialTheme.typography.bodySmall)
+                        Text(stringResource(R.string.form_en_gestacion), fontWeight = FontWeight.SemiBold)
+                        Text(stringResource(R.string.form_en_gestacion_ayuda), style = MaterialTheme.typography.bodySmall)
                     }
                     Switch(checked = enGestacion, onCheckedChange = { enGestacion = it })
                 }
@@ -232,8 +246,8 @@ fun FormularioScreen(
 
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text("Recordatorio de parto", fontWeight = FontWeight.SemiBold)
-                    Text("Notificación a las 08:00", style = MaterialTheme.typography.bodySmall)
+                    Text(stringResource(R.string.form_recordatorio_parto), fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.form_notificacion_hora), style = MaterialTheme.typography.bodySmall)
                 }
                 Switch(checked = recordatorio, onCheckedChange = { recordatorio = it })
             }
@@ -241,7 +255,7 @@ fun FormularioScreen(
                 OutlinedTextField(
                     value = diasAviso,
                     onValueChange = { v -> diasAviso = v.filter { it.isDigit() }.take(2) },
-                    label = { Text("Días de anticipación") },
+                    label = { Text(stringResource(R.string.form_dias_anticipacion)) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     modifier = Modifier.fillMaxWidth()
@@ -250,23 +264,23 @@ fun FormularioScreen(
         }
 
         // ---------- Ubicación y Físico ----------
-        SeccionColapsable("Ubicación y Físico", abiertaFisico, { abiertaFisico = !abiertaFisico }) {
+        SeccionColapsable(stringResource(R.string.form_seccion_ubicacion), abiertaFisico, { abiertaFisico = !abiertaFisico }) {
             OutlinedTextField(
                 value = corral,
                 onValueChange = { corral = it },
-                label = { Text("Corral / Lote") },
+                label = { Text(stringResource(R.string.form_corral)) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth()
             )
             OutlinedTextField(
                 value = peso,
                 onValueChange = { v -> peso = v.filter { it.isDigit() || it == '.' || it == ',' }.take(7) },
-                label = { Text("Peso (kg)") },
+                label = { Text(stringResource(R.string.form_peso)) },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 modifier = Modifier.fillMaxWidth()
             )
-            Text("Condición corporal (1 = muy delgada, 5 = muy gorda)", style = MaterialTheme.typography.labelLarge)
+            Text(stringResource(R.string.form_condicion_corporal), style = MaterialTheme.typography.labelLarge)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 (1..5).forEach { n ->
                     FilterChip(
@@ -279,25 +293,25 @@ fun FormularioScreen(
         }
 
         // ---------- Notas y Etiquetas ----------
-        SeccionColapsable("Notas y Etiquetas", abiertaNotas, { abiertaNotas = !abiertaNotas }) {
+        SeccionColapsable(stringResource(R.string.form_seccion_notas), abiertaNotas, { abiertaNotas = !abiertaNotas }) {
             OutlinedTextField(
                 value = etiquetas,
                 onValueChange = { etiquetas = it },
-                label = { Text("Etiquetas (separadas por coma)") },
+                label = { Text(stringResource(R.string.form_etiquetas)) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth()
             )
             OutlinedTextField(
                 value = notas,
                 onValueChange = { notas = it },
-                label = { Text("Notas") },
+                label = { Text(stringResource(R.string.form_notas)) },
                 minLines = 3,
                 modifier = Modifier.fillMaxWidth()
             )
             OutlinedTextField(
                 value = complicaciones,
                 onValueChange = { complicaciones = it },
-                label = { Text("Complicaciones o antecedentes") },
+                label = { Text(stringResource(R.string.form_complicaciones)) },
                 minLines = 2,
                 modifier = Modifier.fillMaxWidth()
             )
@@ -331,7 +345,7 @@ fun FormularioScreen(
             },
             modifier = Modifier.fillMaxWidth()
         ) {
-            Text(if (editar != null) "Guardar cambios" else "Guardar")
+            Text(stringResource(if (editar != null) R.string.form_guardar_cambios else R.string.form_guardar))
         }
         Spacer(Modifier.height(32.dp))
     }
@@ -356,7 +370,7 @@ private fun SeccionColapsable(
                 TextButton(onClick = onAlternar) {
                     Icon(
                         if (abierta) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore,
-                        contentDescription = if (abierta) "Contraer sección" else "Expandir sección"
+                        contentDescription = stringResource(if (abierta) R.string.form_contraer_seccion else R.string.form_expandir_seccion)
                     )
                 }
             }

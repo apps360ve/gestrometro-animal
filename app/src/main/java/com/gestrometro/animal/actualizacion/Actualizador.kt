@@ -4,8 +4,10 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
+import androidx.annotation.StringRes
 import androidx.core.content.FileProvider
 import com.gestrometro.animal.BuildConfig
+import com.gestrometro.animal.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
@@ -26,7 +28,8 @@ data class InfoActualizacion(
     val notas: String
 )
 
-class ErrorActualizacion(mensaje: String) : Exception(mensaje)
+/** Error de la actualización; [mensaje] es el recurso de texto que se mostrará (se traduce en el ViewModel). */
+class ErrorActualizacion(@StringRes val mensaje: Int) : Exception()
 
 /**
  * Busca, descarga y abre la instalación de una versión nueva publicada en una carpeta pública.
@@ -51,15 +54,15 @@ object Actualizador {
                 notas = j.optString("notas", "").trim()
             )
             if (!info.urlApk.startsWith(base)) {
-                throw ErrorActualizacion("La actualización publicada no viene de la carpeta oficial. No se descargará.")
+                throw ErrorActualizacion(R.string.upd_err_origen)
             }
             if (info.versionCode > BuildConfig.VERSION_CODE) info else null
         } catch (e: ErrorActualizacion) {
             throw e
         } catch (e: JSONException) {
-            throw ErrorActualizacion("El archivo de versiones publicado no es válido. Intenta más tarde.")
+            throw ErrorActualizacion(R.string.upd_err_json)
         } catch (e: IOException) {
-            throw ErrorActualizacion("No se pudo consultar. Revisa tu conexión a internet e intenta de nuevo.")
+            throw ErrorActualizacion(R.string.upd_err_consulta)
         }
     }
 
@@ -83,7 +86,7 @@ object Actualizador {
     suspend fun descargar(context: Context, info: InfoActualizacion, alProgresar: (Float) -> Unit): File =
         withContext(Dispatchers.IO) {
             if (!info.urlApk.startsWith(base)) {
-                throw ErrorActualizacion("La actualización publicada no viene de la carpeta oficial. No se descargará.")
+                throw ErrorActualizacion(R.string.upd_err_origen)
             }
             val carpeta = File(context.cacheDir, "actualizaciones").apply { mkdirs() }
             carpeta.listFiles()?.forEach { it.delete() } // limpia descargas anteriores
@@ -115,7 +118,7 @@ object Actualizador {
                     }
                 } catch (e: IOException) {
                     destino.delete()
-                    throw ErrorActualizacion("No se pudo descargar la actualización. Revisa tu conexión e intenta de nuevo.")
+                    throw ErrorActualizacion(R.string.upd_err_descarga)
                 }
             } finally {
                 conexion.disconnect()
@@ -123,7 +126,7 @@ object Actualizador {
             val hex = resumen.digest().joinToString("") { "%02x".format(it) }
             if (hex != info.sha256) {
                 destino.delete()
-                throw ErrorActualizacion("La descarga está incompleta o dañada. Intenta de nuevo.")
+                throw ErrorActualizacion(R.string.upd_err_corrupta)
             }
             destino
         }

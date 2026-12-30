@@ -27,9 +27,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.gestrometro.animal.CalcState
+import com.gestrometro.animal.R
 import com.gestrometro.animal.domain.Especies
 import com.gestrometro.animal.domain.largo
 import java.time.Instant
@@ -46,10 +48,10 @@ fun EspecieSelector(calc: CalcState, onCambio: ((CalcState) -> CalcState) -> Uni
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         ExposedDropdownMenuBox(expanded = abierto, onExpandedChange = { abierto = it }) {
             OutlinedTextField(
-                value = actual.nombre,
+                value = nombreEspecieDeId(actual.id, actual.nombre),
                 onValueChange = {},
                 readOnly = true,
-                label = { Text("Especie") },
+                label = { Text(stringResource(R.string.comp_especie)) },
                 leadingIcon = { FotoEspecie(actual.id, actual.emoji, Modifier.size(36.dp)) },
                 trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = abierto) },
                 modifier = Modifier
@@ -59,7 +61,7 @@ fun EspecieSelector(calc: CalcState, onCambio: ((CalcState) -> CalcState) -> Uni
             ExposedDropdownMenu(expanded = abierto, onDismissRequest = { abierto = false }) {
                 Especies.opciones.forEach { e ->
                     DropdownMenuItem(
-                        text = { Text(e.nombre) },
+                        text = { Text(nombreEspecieDeId(e.id, e.nombre)) },
                         leadingIcon = { FotoEspecie(e.id, e.emoji, Modifier.size(36.dp)) },
                         onClick = {
                             onCambio { it.copy(especieId = e.id) }
@@ -74,23 +76,23 @@ fun EspecieSelector(calc: CalcState, onCambio: ((CalcState) -> CalcState) -> Uni
             OutlinedTextField(
                 value = calc.customNombre,
                 onValueChange = { v -> onCambio { it.copy(customNombre = v) } },
-                label = { Text("Nombre de la especie") },
+                label = { Text(stringResource(R.string.comp_nombre_especie)) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth()
             )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                CampoDias("Promedio", calc.customPromedio, Modifier.weight(1f)) { v ->
+                CampoDias(stringResource(R.string.comp_promedio), calc.customPromedio, Modifier.weight(1f)) { v ->
                     onCambio { it.copy(customPromedio = v) }
                 }
-                CampoDias("Mínimo", calc.customMin, Modifier.weight(1f)) { v ->
+                CampoDias(stringResource(R.string.comp_minimo), calc.customMin, Modifier.weight(1f)) { v ->
                     onCambio { it.copy(customMin = v) }
                 }
-                CampoDias("Máximo", calc.customMax, Modifier.weight(1f)) { v ->
+                CampoDias(stringResource(R.string.comp_maximo), calc.customMax, Modifier.weight(1f)) { v ->
                     onCambio { it.copy(customMax = v) }
                 }
             }
             Text(
-                "Días de gestación. Si dejas mínimo o máximo vacío, se usa el promedio.",
+                stringResource(R.string.comp_ayuda_dias_gestacion),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -141,9 +143,9 @@ fun SelectorFecha(
                         onFecha(Instant.ofEpochMilli(ms).atZone(ZoneOffset.UTC).toLocalDate())
                     }
                     mostrar = false
-                }) { Text("Aceptar") }
+                }) { Text(stringResource(R.string.comp_aceptar)) }
             },
-            dismissButton = { TextButton(onClick = { mostrar = false }) { Text("Cancelar") } }
+            dismissButton = { TextButton(onClick = { mostrar = false }) { Text(stringResource(R.string.comp_cancelar)) } }
         ) {
             DatePicker(state = estado)
         }
@@ -158,12 +160,13 @@ fun Desplegable(
     opciones: List<String>,
     seleccionada: String,
     onSeleccion: (String) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    textoDe: @Composable (String) -> String = { it }
 ) {
     var abierto by remember { mutableStateOf(false) }
     ExposedDropdownMenuBox(expanded = abierto, onExpandedChange = { abierto = it }, modifier = modifier) {
         OutlinedTextField(
-            value = seleccionada,
+            value = textoDe(seleccionada),
             onValueChange = {},
             readOnly = true,
             label = { Text(etiqueta) },
@@ -174,7 +177,7 @@ fun Desplegable(
         )
         ExposedDropdownMenu(expanded = abierto, onDismissRequest = { abierto = false }) {
             opciones.forEach { o ->
-                DropdownMenuItem(text = { Text(o) }, onClick = { onSeleccion(o); abierto = false })
+                DropdownMenuItem(text = { Text(textoDe(o)) }, onClick = { onSeleccion(o); abierto = false })
             }
         }
     }

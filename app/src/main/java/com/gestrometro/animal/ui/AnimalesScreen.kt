@@ -28,6 +28,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -38,18 +39,23 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
+import com.gestrometro.animal.R
 import com.gestrometro.animal.data.Animal
 import com.gestrometro.animal.domain.Especies
 import com.gestrometro.animal.domain.aFecha
 import com.gestrometro.animal.domain.corto
-import com.gestrometro.animal.domain.textoDias
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 
-enum class FiltroAnimales(val texto: String) { TODOS("Todos"), GESTANDO("En gestación"), PARIDAS("Paridas") }
+enum class FiltroAnimales(@StringRes val textoRes: Int) {
+    TODOS(R.string.animales_filtro_todos),
+    GESTANDO(R.string.animales_filtro_gestando),
+    PARIDAS(R.string.animales_filtro_paridas)
+}
 
 @Composable
 fun AnimalesScreen(
@@ -80,7 +86,7 @@ fun AnimalesScreen(
         OutlinedTextField(
             value = busqueda,
             onValueChange = { busqueda = it },
-            label = { Text("Buscar por arete, nombre, especie o corral") },
+            label = { Text(stringResource(R.string.animales_buscar_label)) },
             leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
             singleLine = true,
             modifier = Modifier
@@ -92,7 +98,7 @@ fun AnimalesScreen(
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             FiltroAnimales.entries.forEach { f ->
-                FilterChip(selected = filtro == f, onClick = { onFiltro(f) }, label = { Text(f.texto) })
+                FilterChip(selected = filtro == f, onClick = { onFiltro(f) }, label = { Text(stringResource(f.textoRes)) })
             }
         }
 
@@ -100,11 +106,11 @@ fun AnimalesScreen(
             Box(Modifier.fillMaxSize().padding(32.dp), contentAlignment = Alignment.Center) {
                 Text(
                     when {
-                        animales.isEmpty() -> "Aún no hay animales registrados. Calcula una fecha de parto y pulsa «Guardar en Rebaño»."
-                        busqueda.isNotBlank() -> "Ningún animal coincide con la búsqueda."
-                        filtro == FiltroAnimales.GESTANDO -> "No hay animales en gestación."
-                        filtro == FiltroAnimales.PARIDAS -> "No hay animales paridos."
-                        else -> "No hay animales para mostrar."
+                        animales.isEmpty() -> stringResource(R.string.animales_vacio_sin_registros)
+                        busqueda.isNotBlank() -> stringResource(R.string.animales_vacio_sin_resultados)
+                        filtro == FiltroAnimales.GESTANDO -> stringResource(R.string.animales_vacio_gestacion)
+                        filtro == FiltroAnimales.PARIDAS -> stringResource(R.string.animales_vacio_paridas)
+                        else -> stringResource(R.string.animales_vacio_general)
                     },
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -130,12 +136,12 @@ fun AnimalesScreen(
     porEliminar?.let { animal ->
         AlertDialog(
             onDismissRequest = { porEliminar = null },
-            title = { Text("Eliminar ${animal.titulo}") },
-            text = { Text("Se borrará el registro y su alerta de parto. Esta acción no se puede deshacer.") },
+            title = { Text(stringResource(R.string.animales_eliminar_titulo, animal.titulo)) },
+            text = { Text(stringResource(R.string.animales_eliminar_mensaje)) },
             confirmButton = {
-                TextButton(onClick = { onEliminar(animal); porEliminar = null }) { Text("Eliminar") }
+                TextButton(onClick = { onEliminar(animal); porEliminar = null }) { Text(stringResource(R.string.animales_eliminar)) }
             },
-            dismissButton = { TextButton(onClick = { porEliminar = null }) { Text("Cancelar") } }
+            dismissButton = { TextButton(onClick = { porEliminar = null }) { Text(stringResource(R.string.animales_cancelar)) } }
         )
     }
 }
@@ -170,7 +176,7 @@ private fun TarjetaAnimal(
                     if (animal.fotoUri != null) {
                         AsyncImage(
                             model = animal.fotoUri,
-                            contentDescription = "Foto de ${animal.titulo}",
+                            contentDescription = stringResource(R.string.animales_foto_de, animal.titulo),
                             contentScale = ContentScale.Crop,
                             modifier = Modifier.fillMaxSize()
                         )
@@ -185,29 +191,32 @@ private fun TarjetaAnimal(
                 Column(Modifier.weight(1f)) {
                     Text(animal.titulo, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
                     Text(
-                        animal.especie + (animal.corralNumero?.let { " · Corral $it" } ?: ""),
+                        nombreEspecieUi(animal.especie) +
+                            (animal.corralNumero?.let { " · " + stringResource(R.string.animales_corral, it) } ?: ""),
                         style = MaterialTheme.typography.bodyMedium
                     )
                     if (animal.estadoGestacion) {
                         Text(
-                            "Parto probable: ${parto.corto()} · " + when {
-                                restantes > 0 -> "faltan ${textoDias(restantes)}"
-                                restantes == 0L -> "¡hoy!"
-                                else -> "pasaron ${textoDias(-restantes)}"
+                            when {
+                                restantes > 0 -> stringResource(R.string.animales_parto_faltan, parto.corto(), textoDias(restantes))
+                                restantes == 0L -> stringResource(R.string.animales_parto_hoy, parto.corto())
+                                else -> stringResource(R.string.animales_parto_pasaron, parto.corto(), textoDias(-restantes))
                             },
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.primary,
                             fontWeight = FontWeight.SemiBold
                         )
                     } else {
-                        Text("Parida · parto probable fue ${parto.corto()}", style = MaterialTheme.typography.bodySmall)
+                        Text(stringResource(R.string.animales_parida_fue, parto.corto()), style = MaterialTheme.typography.bodySmall)
                     }
                 }
                 if (animal.estadoGestacion) {
                     IconButton(onClick = onAlternarRecordatorio) {
                         Icon(
                             imageVector = if (animal.recordatorioActivo) Icons.Filled.NotificationsActive else Icons.Filled.Notifications,
-                            contentDescription = if (animal.recordatorioActivo) "Desactivar recordatorio" else "Activar recordatorio",
+                            contentDescription = stringResource(
+                                if (animal.recordatorioActivo) R.string.animales_recordatorio_desactivar else R.string.animales_recordatorio_activar
+                            ),
                             tint = if (animal.recordatorioActivo) MaterialTheme.colorScheme.primary
                             else MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -215,27 +224,32 @@ private fun TarjetaAnimal(
                 }
             }
 
+            val servicioTexto = when (animal.tipoServicio) {
+                Animal.TIPO_INSEMINACION -> stringResource(R.string.animales_servicio_inseminacion)
+                Animal.TIPO_MONTA -> stringResource(R.string.animales_servicio_monta)
+                else -> animal.tipoServicio
+            }
             val detalles = listOfNotNull(
-                animal.tipoServicio.takeIf { it != Animal.TIPO_NO_ESPECIFICADO },
-                animal.peso?.let { "Peso: $it kg" },
-                animal.condicionCorporal?.let { "Condición corporal: $it/5" },
-                animal.etiquetas?.let { "Etiquetas: $it" }
+                servicioTexto.takeIf { animal.tipoServicio != Animal.TIPO_NO_ESPECIFICADO },
+                animal.peso?.let { stringResource(R.string.animales_peso, it.toString()) },
+                animal.condicionCorporal?.let { stringResource(R.string.animales_condicion, it) },
+                animal.etiquetas?.let { stringResource(R.string.animales_etiquetas, it) }
             )
             if (detalles.isNotEmpty()) {
                 Text(detalles.joinToString(" · "), style = MaterialTheme.typography.bodySmall)
             }
-            animal.notas?.let { Text("Notas: $it", style = MaterialTheme.typography.bodySmall) }
-            animal.complicaciones?.let { Text("Complicaciones: $it", style = MaterialTheme.typography.bodySmall) }
+            animal.notas?.let { Text(stringResource(R.string.animales_notas, it), style = MaterialTheme.typography.bodySmall) }
+            animal.complicaciones?.let { Text(stringResource(R.string.animales_complicaciones, it), style = MaterialTheme.typography.bodySmall) }
 
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
                 TextButton(onClick = onMarcarParida) {
-                    Text(if (animal.estadoGestacion) "Marcar como parida" else "Volver a gestación")
+                    Text(stringResource(if (animal.estadoGestacion) R.string.animales_marcar_parida else R.string.animales_volver_gestacion))
                 }
                 IconButton(onClick = onEditar) {
-                    Icon(Icons.Filled.Edit, contentDescription = "Editar ${animal.titulo}")
+                    Icon(Icons.Filled.Edit, contentDescription = stringResource(R.string.animales_editar_cd, animal.titulo))
                 }
                 IconButton(onClick = onEliminar) {
-                    Icon(Icons.Filled.Delete, contentDescription = "Eliminar ${animal.titulo}")
+                    Icon(Icons.Filled.Delete, contentDescription = stringResource(R.string.animales_eliminar_cd, animal.titulo))
                 }
             }
         }

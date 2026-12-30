@@ -16,15 +16,19 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.gestrometro.animal.BuildConfig
+import com.gestrometro.animal.R
 import com.gestrometro.animal.actualizacion.ActualizacionViewModel
 import com.gestrometro.animal.actualizacion.EstadoActualizacion
 
-private fun textoVersion(nombre: String, codigo: Int) =
-    if (nombre.isBlank()) "versión $codigo" else "versión $nombre"
+@Composable
+private fun textoVersion(nombre: String, codigo: Int): String =
+    if (nombre.isBlank()) stringResource(R.string.upd_version_codigo, codigo)
+    else stringResource(R.string.upd_version_nombre, nombre)
 
 /** Avisos de la actualización (hay versión nueva, descargando, ya estás al día, error…). */
 @Composable
@@ -35,82 +39,81 @@ fun DialogoActualizacion(vm: ActualizacionViewModel) {
 
         EstadoActualizacion.Buscando -> AlertDialog(
             onDismissRequest = vm::cerrar,
-            title = { Text("Buscando actualización") },
+            title = { Text(stringResource(R.string.upd_buscando_titulo)) },
             text = { LinearProgressIndicator(Modifier.fillMaxWidth()) },
-            confirmButton = { TextButton(onClick = vm::cerrar) { Text("Cancelar") } }
+            confirmButton = { TextButton(onClick = vm::cerrar) { Text(stringResource(R.string.upd_cancelar)) } }
         )
 
         EstadoActualizacion.AlDia -> AlertDialog(
             onDismissRequest = vm::cerrar,
-            title = { Text("Ya tienes la última versión") },
-            text = { Text("Gestrómetro Animal ${BuildConfig.VERSION_NAME} está al día.") },
-            confirmButton = { TextButton(onClick = vm::cerrar) { Text("Entendido") } }
+            title = { Text(stringResource(R.string.upd_aldia_titulo)) },
+            text = { Text(stringResource(R.string.upd_aldia_texto, BuildConfig.VERSION_NAME)) },
+            confirmButton = { TextButton(onClick = vm::cerrar) { Text(stringResource(R.string.upd_entendido)) } }
         )
 
         is EstadoActualizacion.Disponible -> AlertDialog(
             onDismissRequest = { vm.masTarde(e.info) },
-            title = { Text("Hay una actualización") },
+            title = { Text(stringResource(R.string.upd_disponible_titulo)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
-                        "Nueva ${textoVersion(e.info.versionName, e.info.versionCode)} " +
-                            "(tienes la ${BuildConfig.VERSION_NAME}).",
+                        stringResource(
+                            R.string.upd_disponible_nueva,
+                            textoVersion(e.info.versionName, e.info.versionCode),
+                            BuildConfig.VERSION_NAME
+                        ),
                         fontWeight = FontWeight.SemiBold
                     )
                     if (e.info.notas.isNotBlank()) Text(e.info.notas)
                     Text(
-                        "Tus animales y registros se conservan. Android te pedirá confirmar la instalación.",
+                        stringResource(R.string.upd_disponible_aviso),
                         style = MaterialTheme.typography.bodySmall
                     )
                 }
             },
             confirmButton = {
-                Button(onClick = { vm.descargarEInstalar(e.info) }) { Text("Descargar e instalar") }
+                Button(onClick = { vm.descargarEInstalar(e.info) }) { Text(stringResource(R.string.upd_descargar_instalar)) }
             },
-            dismissButton = { TextButton(onClick = { vm.masTarde(e.info) }) { Text("Más tarde") } }
+            dismissButton = { TextButton(onClick = { vm.masTarde(e.info) }) { Text(stringResource(R.string.upd_mas_tarde)) } }
         )
 
         is EstadoActualizacion.NecesitaPermiso -> AlertDialog(
             onDismissRequest = vm::cerrar,
-            title = { Text("Permitir la instalación") },
+            title = { Text(stringResource(R.string.upd_permiso_titulo)) },
             text = {
-                Text(
-                    "Para instalar la actualización, Android necesita que permitas a Gestrómetro Animal " +
-                        "instalar aplicaciones. Toca «Abrir ajustes», activa la opción, vuelve a la app " +
-                        "y toca «Continuar»."
-                )
+                Text(stringResource(R.string.upd_permiso_texto))
             },
             confirmButton = {
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    TextButton(onClick = vm::abrirPermiso) { Text("Abrir ajustes") }
-                    Button(onClick = { vm.descargarEInstalar(e.info) }) { Text("Continuar") }
+                    TextButton(onClick = vm::abrirPermiso) { Text(stringResource(R.string.upd_abrir_ajustes)) }
+                    Button(onClick = { vm.descargarEInstalar(e.info) }) { Text(stringResource(R.string.upd_continuar)) }
                 }
             },
-            dismissButton = { TextButton(onClick = vm::cerrar) { Text("Cancelar") } }
+            dismissButton = { TextButton(onClick = vm::cerrar) { Text(stringResource(R.string.upd_cancelar)) } }
         )
 
         is EstadoActualizacion.Descargando -> AlertDialog(
             onDismissRequest = {},
-            title = { Text("Descargando actualización") },
+            title = { Text(stringResource(R.string.upd_descargando_titulo)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (e.progreso > 0f) {
                         LinearProgressIndicator(progress = { e.progreso }, modifier = Modifier.fillMaxWidth())
-                        Text("${(e.progreso * 100).toInt()} %")
+                        Text(stringResource(R.string.upd_progreso, (e.progreso * 100).toInt()))
                     } else {
                         LinearProgressIndicator(Modifier.fillMaxWidth())
                     }
                 }
             },
-            confirmButton = { TextButton(onClick = vm::cerrar) { Text("Cancelar") } }
+            confirmButton = { TextButton(onClick = vm::cerrar) { Text(stringResource(R.string.upd_cancelar)) } }
         )
 
         is EstadoActualizacion.Error -> AlertDialog(
             onDismissRequest = vm::cerrar,
-            title = { Text("No se pudo actualizar") },
+            title = { Text(stringResource(R.string.upd_error_titulo)) },
             text = { Text(e.mensaje) },
-            confirmButton = { TextButton(onClick = { vm.cerrar(); vm.buscar(manual = true) }) { Text("Reintentar") } },
-            dismissButton = { TextButton(onClick = vm::cerrar) { Text("Cerrar") } }
+            confirmButton = { TextButton(onClick = { vm.cerrar(); vm.buscar(manual = true) }) { Text(stringResource(R.string.upd_reintentar)) } },
+            dismissButton = { TextButton(onClick = vm::cerrar) { Text(stringResource(R.string.upd_cerrar)) } }
         )
     }
 }
@@ -120,24 +123,23 @@ fun DialogoActualizacion(vm: ActualizacionViewModel) {
 fun ContenidoActualizacion(vm: ActualizacionViewModel) {
     val auto by vm.buscarAuto.collectAsStateWithLifecycle()
     Text(
-        "Versión instalada: ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",
+        stringResource(R.string.upd_version_instalada, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE),
         style = MaterialTheme.typography.bodyMedium,
         fontWeight = FontWeight.SemiBold
     )
     Button(onClick = { vm.buscar(manual = true) }, modifier = Modifier.fillMaxWidth()) {
-        Text("Buscar actualización")
+        Text(stringResource(R.string.upd_buscar))
     }
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(
-            "Buscar al abrir la app",
+            stringResource(R.string.upd_buscar_al_abrir),
             modifier = Modifier.weight(1f).padding(end = 12.dp),
             style = MaterialTheme.typography.bodyMedium
         )
         Switch(checked = auto, onCheckedChange = vm::cambiarBuscarAuto)
     }
     Text(
-        "Solo se consulta un archivo público con el número de la última versión. " +
-            "No se envía ningún dato tuyo ni de tus animales. Android siempre te pide confirmar la instalación.",
+        stringResource(R.string.upd_privacidad_nota),
         style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant
     )

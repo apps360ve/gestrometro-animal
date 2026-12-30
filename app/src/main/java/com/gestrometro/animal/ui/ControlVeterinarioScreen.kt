@@ -31,8 +31,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.gestrometro.animal.R
 import com.gestrometro.animal.data.Animal
 import com.gestrometro.animal.data.ControlVet
 import com.gestrometro.animal.domain.Especies
@@ -42,7 +44,7 @@ import com.gestrometro.animal.domain.corto
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 
-private enum class VistaControl(val texto: String) { PENDIENTES("Pendientes"), REALIZADOS("Realizados") }
+private enum class VistaControl { PENDIENTES, REALIZADOS }
 
 private data class ItemControl(
     val animal: Animal,
@@ -97,12 +99,12 @@ fun ControlVeterinarioScreen(
             FilterChip(
                 selected = vista == VistaControl.PENDIENTES,
                 onClick = { vista = VistaControl.PENDIENTES },
-                label = { Text("Pendientes (${pendientes.size})") }
+                label = { Text(stringResource(R.string.control_pendientes_chip, pendientes.size)) }
             )
             FilterChip(
                 selected = vista == VistaControl.REALIZADOS,
                 onClick = { vista = VistaControl.REALIZADOS },
-                label = { Text("Realizados (${realizados.size})") }
+                label = { Text(stringResource(R.string.control_realizados_chip, realizados.size)) }
             )
         }
 
@@ -111,10 +113,10 @@ fun ControlVeterinarioScreen(
                 Text(
                     when {
                         vista == VistaControl.REALIZADOS ->
-                            "Aún no has marcado ningún control como realizado. Cuando hagas uno, toca el círculo ✓ y aquí quedará con su fecha."
+                            stringResource(R.string.control_vacio_realizados)
                         animales.none { it.estadoGestacion } ->
-                            "No hay controles pendientes. Registra una hembra en gestación y aquí verás lo que necesita desde su preñez."
-                        else -> "¡Todo al día! No hay controles veterinarios pendientes."
+                            stringResource(R.string.control_vacio_sin_gestacion)
+                        else -> stringResource(R.string.control_vacio_al_dia)
                     },
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -127,8 +129,7 @@ fun ControlVeterinarioScreen(
             ) {
                 item {
                     Text(
-                        "Toca el círculo para marcar un control como realizado. La fecha se guarda en el registro " +
-                            "del animal y viaja en tu respaldo de Excel.",
+                        stringResource(R.string.control_ayuda),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -148,11 +149,11 @@ fun ControlVeterinarioScreen(
         var fecha by remember(item) { mutableStateOf(hoy) }
         AlertDialog(
             onDismissRequest = { porMarcar = null },
-            title = { Text("Marcar como realizado") },
+            title = { Text(stringResource(R.string.control_marcar_titulo)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text("${item.hito.nombre}\n${item.animal.titulo}", fontWeight = FontWeight.SemiBold)
-                    Text("¿Qué día se hizo?", style = MaterialTheme.typography.bodyMedium)
+                    Text(stringResource(R.string.control_que_dia), style = MaterialTheme.typography.bodyMedium)
                     SelectorFecha(fecha = fecha, hoy = hoy, onFecha = { fecha = it })
                 }
             },
@@ -160,29 +161,33 @@ fun ControlVeterinarioScreen(
                 TextButton(onClick = {
                     onMarcar(item.animal.id, item.hito.clave, fecha)
                     porMarcar = null
-                }) { Text("Guardar") }
+                }) { Text(stringResource(R.string.control_guardar)) }
             },
-            dismissButton = { TextButton(onClick = { porMarcar = null }) { Text("Cancelar") } }
+            dismissButton = { TextButton(onClick = { porMarcar = null }) { Text(stringResource(R.string.control_cancelar)) } }
         )
     }
 
     porQuitar?.let { item ->
         AlertDialog(
             onDismissRequest = { porQuitar = null },
-            title = { Text("Quitar la marca") },
+            title = { Text(stringResource(R.string.control_quitar_titulo)) },
             text = {
                 Text(
-                    "«${item.hito.nombre}» de ${item.animal.titulo} volverá a quedar pendiente y se borrará " +
-                        "la fecha en que se hizo (${item.realizada?.corto()})."
+                    stringResource(
+                        R.string.control_quitar_mensaje,
+                        item.hito.nombre,
+                        item.animal.titulo,
+                        item.realizada?.corto().orEmpty()
+                    )
                 )
             },
             confirmButton = {
                 TextButton(onClick = {
                     onQuitar(item.animal.id, item.hito.clave)
                     porQuitar = null
-                }) { Text("Quitar marca") }
+                }) { Text(stringResource(R.string.control_quitar_boton)) }
             },
-            dismissButton = { TextButton(onClick = { porQuitar = null }) { Text("Cancelar") } }
+            dismissButton = { TextButton(onClick = { porQuitar = null }) { Text(stringResource(R.string.control_cancelar)) } }
         )
     }
 }
@@ -206,13 +211,13 @@ private fun FilaControl(item: ItemControl, hoy: LocalDate, onClick: () -> Unit) 
                 Text(item.hito.nombre, fontWeight = FontWeight.SemiBold)
                 Text(item.hito.detalle, style = MaterialTheme.typography.bodySmall)
                 Text(
-                    "${item.animal.titulo} · prevista ${item.prevista.corto()}",
+                    stringResource(R.string.control_prevista, item.animal.titulo, item.prevista.corto()),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 if (item.realizada != null) {
                     Text(
-                        "Realizado el ${item.realizada.corto()}",
+                        stringResource(R.string.control_realizado_el, item.realizada.corto()),
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.primary,
                         fontWeight = FontWeight.Bold
@@ -221,10 +226,10 @@ private fun FilaControl(item: ItemControl, hoy: LocalDate, onClick: () -> Unit) 
                     val dias = ChronoUnit.DAYS.between(hoy, item.prevista)
                     Text(
                         when {
-                            dias < 0 -> "Atrasado ${-dias} d"
-                            dias == 0L -> "Hoy"
-                            dias == 1L -> "Mañana"
-                            else -> "En $dias d"
+                            dias < 0 -> stringResource(R.string.control_atrasado, -dias)
+                            dias == 0L -> stringResource(R.string.control_hoy)
+                            dias == 1L -> stringResource(R.string.control_manana)
+                            else -> stringResource(R.string.control_en_dias, dias)
                         },
                         style = MaterialTheme.typography.labelLarge,
                         color = if (dias < 0) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
@@ -235,7 +240,7 @@ private fun FilaControl(item: ItemControl, hoy: LocalDate, onClick: () -> Unit) 
             IconButton(onClick = onClick) {
                 Icon(
                     imageVector = if (hecho) Icons.Filled.CheckCircle else Icons.Outlined.RadioButtonUnchecked,
-                    contentDescription = if (hecho) "Quitar la marca de realizado" else "Marcar como realizado",
+                    contentDescription = stringResource(if (hecho) R.string.control_cd_quitar else R.string.control_cd_marcar),
                     tint = if (hecho) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline
                 )
             }

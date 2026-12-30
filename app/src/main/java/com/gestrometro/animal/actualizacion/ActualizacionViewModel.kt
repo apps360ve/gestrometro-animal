@@ -1,9 +1,12 @@
 package com.gestrometro.animal.actualizacion
 
 import android.app.Application
+import androidx.annotation.StringRes
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.gestrometro.animal.BuildConfig
+import com.gestrometro.animal.R
+import com.gestrometro.animal.data.Idioma
 import com.gestrometro.animal.data.Preferencias
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -60,7 +63,7 @@ class ActualizacionViewModel(app: Application) : AndroidViewModel(app) {
                 throw e
             } catch (e: Exception) {
                 _estado.value = if (manual) {
-                    EstadoActualizacion.Error(e.message ?: "No se pudo buscar la actualización.")
+                    EstadoActualizacion.Error(textoError(e, R.string.upd_err_buscar))
                 } else {
                     EstadoActualizacion.Inactivo
                 }
@@ -86,8 +89,18 @@ class ActualizacionViewModel(app: Application) : AndroidViewModel(app) {
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                _estado.value = EstadoActualizacion.Error(e.message ?: "No se pudo descargar la actualización.")
+                _estado.value = EstadoActualizacion.Error(textoError(e, R.string.upd_err_descargar))
             }
+        }
+    }
+
+    /** Mensaje de error ya traducido al idioma elegido en la app. */
+    private fun textoError(e: Exception, @StringRes porDefecto: Int): String {
+        val ctx = Idioma.envolver(getApplication<Application>())
+        return when {
+            e is ErrorActualizacion -> ctx.getString(e.mensaje)
+            !e.message.isNullOrBlank() -> e.message!!
+            else -> ctx.getString(porDefecto)
         }
     }
 

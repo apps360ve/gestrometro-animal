@@ -47,12 +47,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import com.gestrometro.animal.CalcState
+import com.gestrometro.animal.R
 import com.gestrometro.animal.data.Animal
 import com.gestrometro.animal.data.Preferencias
 import com.gestrometro.animal.domain.Especies
@@ -63,7 +65,6 @@ import com.gestrometro.animal.domain.corto
 import com.gestrometro.animal.domain.diaSemana
 import com.gestrometro.animal.domain.mesAnio
 import com.gestrometro.animal.domain.largo
-import com.gestrometro.animal.domain.textoDias
 import java.time.LocalDate
 
 @Composable
@@ -85,11 +86,12 @@ fun CalculadoraScreen(
     var mostrarDialogo by remember { mutableStateOf(false) }
     var accionPendiente by remember { mutableStateOf<(() -> Unit)?>(null) }
 
+    val msgSinPermiso = stringResource(R.string.calc_sin_permiso_notificaciones)
     val pedirPermiso = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { concedido ->
         if (!concedido) {
             Toast.makeText(
                 contexto,
-                "Sin el permiso de notificaciones no se mostrarán las alertas de parto.",
+                msgSinPermiso,
                 Toast.LENGTH_LONG
             ).show()
         }
@@ -131,7 +133,7 @@ fun CalculadoraScreen(
             elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
         ) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text("Datos de la hembra", style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.calc_datos_hembra), style = MaterialTheme.typography.titleMedium)
                 val especieElegida = Especies.porId(calc.especieId)
                 FotoEspecie(
                     especieId = especieElegida.id,
@@ -142,12 +144,15 @@ fun CalculadoraScreen(
                     tamanoEmoji = 44.sp
                 )
                 Text(
-                    "Foto referencial: ${especieElegida.nombre}",
+                    stringResource(
+                        R.string.calc_foto_referencial,
+                        nombreEspecieDeId(especieElegida.id, especieElegida.nombre)
+                    ),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 EspecieSelector(calc, onCambioCalc)
-                Text("Fecha de monta, servicio o inseminación", style = MaterialTheme.typography.labelLarge)
+                Text(stringResource(R.string.calc_fecha_monta), style = MaterialTheme.typography.labelLarge)
                 SelectorFecha(
                     fecha = calc.monta,
                     hoy = hoy,
@@ -155,8 +160,13 @@ fun CalculadoraScreen(
                 )
                 if (perfil != null) {
                     Text(
-                        "Gestación de ${perfil.nombre.lowercase()}: ${perfil.promedio} días en promedio " +
-                            "(rango ${perfil.minimo}–${perfil.maximo}).",
+                        stringResource(
+                            R.string.calc_gestacion_de,
+                            nombreEspecieUi(perfil.nombre).lowercase(),
+                            perfil.promedio,
+                            perfil.minimo,
+                            perfil.maximo
+                        ),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -171,8 +181,7 @@ fun CalculadoraScreen(
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
             ) {
                 Text(
-                    "Completa el nombre y los días de gestación de la especie personalizada " +
-                        "(el mínimo no puede superar al promedio, ni el máximo ser menor).",
+                    stringResource(R.string.calc_completa_personalizada),
                     modifier = Modifier.padding(20.dp),
                     style = MaterialTheme.typography.bodyMedium
                 )
@@ -189,11 +198,7 @@ fun CalculadoraScreen(
         }
 
         Text(
-            "Referencia: los tiempos de gestación son promedios publicados para cada especie y " +
-                "pueden variar según la raza, la edad, el número de crías, la nutrición y la salud " +
-                "de la hembra. Las fechas y los hitos de esta aplicación son orientativos y no " +
-                "sustituyen el diagnóstico ni las indicaciones de un médico veterinario. Ante " +
-                "cualquier duda o signo de complicación, consulta con un profesional.",
+            stringResource(R.string.calc_referencia_aviso),
             modifier = Modifier.fillMaxWidth(),
             textAlign = TextAlign.Center,
             style = MaterialTheme.typography.bodySmall,
@@ -236,14 +241,18 @@ private fun TarjetaResultado(
         ) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    "Fecha probable de parto",
+                    stringResource(R.string.calc_fecha_probable_parto),
                     style = MaterialTheme.typography.labelLarge,
                     modifier = Modifier.weight(1f)
                 )
                 IconButton(onClick = onCampanita) {
                     Icon(
                         imageVector = if (recordatorioActivo) Icons.Filled.NotificationsActive else Icons.Filled.Notifications,
-                        contentDescription = if (recordatorioActivo) "Desactivar recordatorio de parto" else "Activar recordatorio de parto",
+                        contentDescription = if (recordatorioActivo) {
+                            stringResource(R.string.calc_desactivar_recordatorio)
+                        } else {
+                            stringResource(R.string.calc_activar_recordatorio)
+                        },
                         tint = MaterialTheme.colorScheme.primary
                     )
                 }
@@ -257,21 +266,21 @@ private fun TarjetaResultado(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 ColumnaFecha(
-                    etiqueta = "Mínima",
+                    etiqueta = stringResource(R.string.calc_minima),
                     fecha = resultado.fechaMinima,
                     dias = perfil.minimo,
                     destacada = false,
                     modifier = Modifier.weight(1f)
                 )
                 ColumnaFecha(
-                    etiqueta = "Exacta",
+                    etiqueta = stringResource(R.string.calc_exacta),
                     fecha = resultado.fechaPromedio,
                     dias = perfil.promedio,
                     destacada = true,
                     modifier = Modifier.weight(1.25f)
                 )
                 ColumnaFecha(
-                    etiqueta = "Máxima",
+                    etiqueta = stringResource(R.string.calc_maxima),
                     fecha = resultado.fechaMaxima,
                     dias = perfil.maximo,
                     destacada = false,
@@ -279,8 +288,12 @@ private fun TarjetaResultado(
                 )
             }
             Text(
-                "Exacta: la fecha en que debería parir según la literatura (${perfil.promedio} días de gestación). " +
-                    "Mínima y máxima: los extremos normales del rango (${perfil.minimo}–${perfil.maximo} días).",
+                stringResource(
+                    R.string.calc_explicacion_fechas,
+                    perfil.promedio,
+                    perfil.minimo,
+                    perfil.maximo
+                ),
                 style = MaterialTheme.typography.bodySmall,
                 textAlign = TextAlign.Center
             )
@@ -288,9 +301,10 @@ private fun TarjetaResultado(
             Spacer(Modifier.height(4.dp))
 
             val textoRestante = when {
-                resultado.diasRestantes > 0 -> "Faltan ${textoDias(resultado.diasRestantes)}"
-                resultado.diasRestantes == 0L -> "¡Hoy es la fecha probable de parto!"
-                else -> "Pasaron ${textoDias(-resultado.diasRestantes)} de la fecha promedio"
+                resultado.diasRestantes > 0 ->
+                    stringResource(R.string.calc_faltan, textoDias(resultado.diasRestantes))
+                resultado.diasRestantes == 0L -> stringResource(R.string.calc_hoy_es_parto)
+                else -> stringResource(R.string.calc_pasaron, textoDias(-resultado.diasRestantes))
             }
             Text(
                 textoRestante,
@@ -310,13 +324,18 @@ private fun TarjetaResultado(
                 strokeCap = StrokeCap.Round
             )
             Text(
-                "Día ${resultado.diaActual} de ${perfil.promedio} · Gestación al ${(resultado.progreso * 100).toInt()}%",
+                stringResource(
+                    R.string.calc_progreso,
+                    resultado.diaActual,
+                    perfil.promedio,
+                    (resultado.progreso * 100).toInt()
+                ),
                 style = MaterialTheme.typography.bodyMedium
             )
 
             if (resultado.superaMaximo) {
                 Text(
-                    "⚠️ Ya superó la fecha máxima del rango. Consulta con un veterinario.",
+                    stringResource(R.string.calc_supera_maximo),
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.SemiBold,
                     textAlign = TextAlign.Center
@@ -328,7 +347,7 @@ private fun TarjetaResultado(
             Button(onClick = onGuardarEnRebano, modifier = Modifier.fillMaxWidth()) {
                 Icon(Icons.Filled.Save, contentDescription = null)
                 Spacer(Modifier.padding(horizontal = 4.dp))
-                Text("Guardar en Rebaño")
+                Text(stringResource(R.string.calc_guardar_en_rebano))
             }
         }
     }
@@ -363,7 +382,7 @@ private fun ColumnaFecha(
         )
         Text(fecha.mesAnio(), style = MaterialTheme.typography.bodyMedium, color = texto, textAlign = TextAlign.Center)
         Text(
-            "$dias días",
+            textoDias(dias.toLong()),
             style = MaterialTheme.typography.bodySmall,
             color = texto.copy(alpha = 0.8f),
             textAlign = TextAlign.Center
@@ -380,9 +399,9 @@ private fun HitosSugeridos(perfil: PerfilGestacion, monta: LocalDate, resultado:
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("Cuidados y controles desde la preñez", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.calc_cuidados_titulo), style = MaterialTheme.typography.titleMedium)
             Text(
-                "Lo que necesita ${perfil.nombre.lowercase()} desde que queda preñada, calculado desde la fecha de monta:",
+                stringResource(R.string.calc_cuidados_subtitulo, nombreEspecieUi(perfil.nombre).lowercase()),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -391,13 +410,23 @@ private fun HitosSugeridos(perfil: PerfilGestacion, monta: LocalDate, resultado:
                 .sortedBy { it.second }
                 .forEach { (hito, fecha) ->
                     val pasado = !fecha.isAfter(hoy)
+                    val descripcionHito = if (hito.desdeMonta) {
+                        stringResource(R.string.calc_hito_tras_monta, textoDias(hito.dias.toLong()))
+                    } else {
+                        stringResource(R.string.calc_hito_antes_parto, textoDias(hito.dias.toLong()))
+                    }
+                    val lineaFecha = stringResource(
+                        if (pasado) R.string.calc_hito_fecha_pasada else R.string.calc_hito_fecha,
+                        descripcionHito,
+                        fecha.corto()
+                    )
                     Row(verticalAlignment = Alignment.Top) {
                         Text(if (pasado) "🕒" else "🗓️", modifier = Modifier.padding(end = 8.dp))
                         Column(Modifier.weight(1f)) {
                             Text(hito.nombre, fontWeight = FontWeight.SemiBold)
                             Text(hito.detalle, style = MaterialTheme.typography.bodyMedium)
                             Text(
-                                "${hito.descripcion()} · ${fecha.corto()}" + if (pasado) " (fecha ya pasada)" else "",
+                                lineaFecha,
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -419,21 +448,21 @@ private fun DialogoRegistroRapido(
 
     AlertDialog(
         onDismissRequest = onCancelar,
-        title = { Text("Registrar hembra y activar alerta") },
+        title = { Text(stringResource(R.string.calc_registrar_titulo)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 OutlinedTextField(
                     value = arete,
                     onValueChange = { arete = it },
-                    label = { Text("Arete / Nombre") },
+                    label = { Text(stringResource(R.string.calc_arete_nombre)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text("Alerta de parto", fontWeight = FontWeight.SemiBold)
+                        Text(stringResource(R.string.calc_alerta_parto), fontWeight = FontWeight.SemiBold)
                         Text(
-                            "Aviso $diasAnticipacion días antes, a las 08:00",
+                            stringResource(R.string.calc_aviso_antes, textoDias(diasAnticipacion.toLong())),
                             style = MaterialTheme.typography.bodySmall
                         )
                     }
@@ -448,9 +477,9 @@ private fun DialogoRegistroRapido(
         },
         confirmButton = {
             TextButton(onClick = { onGuardar(arete, alerta) }, enabled = arete.isNotBlank()) {
-                Text("Guardar")
+                Text(stringResource(R.string.calc_guardar))
             }
         },
-        dismissButton = { TextButton(onClick = onCancelar) { Text("Cancelar") } }
+        dismissButton = { TextButton(onClick = onCancelar) { Text(stringResource(R.string.calc_cancelar)) } }
     )
 }

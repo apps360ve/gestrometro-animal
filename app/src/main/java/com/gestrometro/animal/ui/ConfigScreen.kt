@@ -42,6 +42,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
+import com.gestrometro.animal.R
+import com.gestrometro.animal.data.Idioma
 import com.gestrometro.animal.data.Preferencias
 
 @Composable
@@ -52,12 +55,16 @@ fun ConfigScreen(
     onCambiarColor: (Int?) -> Unit,
     modoActual: Int,
     onCambiarModo: (Int) -> Unit,
+    idiomaActual: String,
+    onCambiarIdioma: (String) -> Unit,
     ocupado: Boolean,
     onExportar: (destino: Uri, alTerminar: (String) -> Unit) -> Unit,
     onImportar: (origen: Uri, reemplazar: Boolean, alTerminar: (String) -> Unit) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val contexto = LocalContext.current
+    val textoReprogramadas = stringResource(R.string.cfg_reprogramadas)
+    val textoAjustesError = stringResource(R.string.cfg_ajustes_error)
     var dias by remember { mutableIntStateOf(Preferencias.diasAnticipacion(contexto)) }
     var mensaje by remember { mutableStateOf<String?>(null) }
     var archivoPorImportar by remember { mutableStateOf<Uri?>(null) }
@@ -85,36 +92,39 @@ fun ConfigScreen(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        TarjetaConfig("Apariencia") {
+        TarjetaConfig(stringResource(R.string.cfg_apariencia)) {
             SelectorApariencia(modoActual, onCambiarModo, colorActual, onCambiarColor)
         }
 
+        TarjetaConfig(stringResource(R.string.cfg_idioma)) {
+            SelectorIdioma(idiomaActual, onCambiarIdioma)
+        }
+
         if (BuildConfig.ACTUALIZADOR) {
-            TarjetaConfig("Actualización de la app") {
+            TarjetaConfig(stringResource(R.string.cfg_actualizacion)) {
                 ContenidoActualizacion(viewModel<ActualizacionViewModel>())
             }
         }
 
-        TarjetaConfig("Alertas de parto") {
-            Text("Días de anticipación para nuevos registros", style = MaterialTheme.typography.bodyMedium)
+        TarjetaConfig(stringResource(R.string.cfg_alertas)) {
+            Text(stringResource(R.string.cfg_dias_anticipacion), style = MaterialTheme.typography.bodyMedium)
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 OutlinedButton(onClick = { cambiarDias(dias - 1) }) { Text("−") }
-                Text("$dias días", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
+                Text(textoDias(dias.toLong()), fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleMedium)
                 OutlinedButton(onClick = { cambiarDias(dias + 1) }) { Text("+") }
             }
             Text(
-                "El aviso se lanza a las 08:00 de ese día (Android puede retrasarlo unos minutos para ahorrar batería). " +
-                    "Cada animal puede tener su propio valor en el formulario.",
+                stringResource(R.string.cfg_alertas_nota),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Button(
                 onClick = {
                     onReprogramar()
-                    Toast.makeText(contexto, "Alertas reprogramadas", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(contexto, textoReprogramadas, Toast.LENGTH_SHORT).show()
                 },
                 modifier = Modifier.fillMaxWidth()
-            ) { Text("Reprogramar todas las alertas") }
+            ) { Text(stringResource(R.string.cfg_reprogramar)) }
             OutlinedButton(
                 onClick = {
                     try {
@@ -124,18 +134,16 @@ fun ConfigScreen(
                                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                         )
                     } catch (e: Exception) {
-                        Toast.makeText(contexto, "No se pudieron abrir los ajustes del teléfono.", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(contexto, textoAjustesError, Toast.LENGTH_SHORT).show()
                     }
                 },
                 modifier = Modifier.fillMaxWidth()
-            ) { Text("Ajustes de notificaciones del teléfono") }
+            ) { Text(stringResource(R.string.cfg_ajustes_notif)) }
         }
 
-        TarjetaConfig("Respaldo en Excel") {
+        TarjetaConfig(stringResource(R.string.cfg_respaldo)) {
             Text(
-                "Guarda todos tus animales (con sus fotos y los controles veterinarios que marcaste como realizados) en un " +
-                    "documento Excel (.xlsx). Si se daña o cambias de " +
-                    "teléfono, instala la app en el nuevo y usa «Importar» con ese archivo para recuperar todo.",
+                stringResource(R.string.cfg_respaldo_texto),
                 style = MaterialTheme.typography.bodyMedium
             )
             if (ocupado) LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
@@ -143,45 +151,44 @@ fun ConfigScreen(
                 onClick = { crearArchivo.launch("Gestrometro_respaldo_${LocalDate.now()}.xlsx") },
                 enabled = !ocupado,
                 modifier = Modifier.fillMaxWidth()
-            ) { Text("Exportar a Excel") }
+            ) { Text(stringResource(R.string.cfg_exportar)) }
             OutlinedButton(
                 onClick = { elegirArchivo.launch(arrayOf("*/*")) },
                 enabled = !ocupado,
                 modifier = Modifier.fillMaxWidth()
-            ) { Text("Importar desde Excel") }
+            ) { Text(stringResource(R.string.cfg_importar)) }
             Text(
-                "El archivo lo guardas tú donde prefieras; la app no lo envía a ningún sitio. " +
-                    "No cambies los nombres de las columnas ni la hoja «Fotos» si lo editas.",
+                stringResource(R.string.cfg_respaldo_nota),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
 
-        TarjetaConfig("Acerca de / Legal") {
+        TarjetaConfig(stringResource(R.string.pant_legal)) {
             Text(
-                "Política de privacidad, almacenamiento local, borrado de tus datos y aviso veterinario.",
+                stringResource(R.string.cfg_legal_texto),
                 style = MaterialTheme.typography.bodyMedium
             )
-            Button(onClick = onAbrirLegal, modifier = Modifier.fillMaxWidth()) { Text("Abrir Acerca de / Legal") }
+            Button(onClick = onAbrirLegal, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.cfg_legal_abrir)) }
         }
     }
 
     archivoPorImportar?.let { uri ->
         AlertDialog(
             onDismissRequest = { archivoPorImportar = null },
-            title = { Text("Importar respaldo") },
+            title = { Text(stringResource(R.string.cfg_imp_titulo)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     OpcionImportar(
                         seleccionada = !reemplazar,
-                        titulo = "Combinar con lo que ya tengo",
-                        detalle = "Agrega los registros nuevos y omite los que ya existen.",
+                        titulo = stringResource(R.string.cfg_imp_combinar),
+                        detalle = stringResource(R.string.cfg_imp_combinar_det),
                         onClick = { reemplazar = false }
                     )
                     OpcionImportar(
                         seleccionada = reemplazar,
-                        titulo = "Reemplazar todo",
-                        detalle = "Borra primero todos los registros actuales y deja solo los del archivo.",
+                        titulo = stringResource(R.string.cfg_imp_reemplazar),
+                        detalle = stringResource(R.string.cfg_imp_reemplazar_det),
                         onClick = { reemplazar = true }
                     )
                 }
@@ -190,18 +197,18 @@ fun ConfigScreen(
                 TextButton(onClick = {
                     archivoPorImportar = null
                     onImportar(uri, reemplazar) { mensaje = it }
-                }) { Text(if (reemplazar) "Reemplazar e importar" else "Importar") }
+                }) { Text(stringResource(if (reemplazar) R.string.cfg_imp_btn_reemplazar else R.string.cfg_imp_btn)) }
             },
-            dismissButton = { TextButton(onClick = { archivoPorImportar = null }) { Text("Cancelar") } }
+            dismissButton = { TextButton(onClick = { archivoPorImportar = null }) { Text(stringResource(R.string.cfg_cancelar)) } }
         )
     }
 
     mensaje?.let { texto ->
         AlertDialog(
             onDismissRequest = { mensaje = null },
-            title = { Text("Respaldo en Excel") },
+            title = { Text(stringResource(R.string.cfg_respaldo)) },
             text = { Text(texto) },
-            confirmButton = { TextButton(onClick = { mensaje = null }) { Text("Entendido") } }
+            confirmButton = { TextButton(onClick = { mensaje = null }) { Text(stringResource(R.string.cfg_entendido)) } }
         )
     }
 }
@@ -239,13 +246,35 @@ internal fun TarjetaConfig(titulo: String, contenido: @Composable () -> Unit) {
     }
 }
 
-/** Abre un enlace o un correo; si el teléfono no tiene app para eso, avisa en español. */
+/** Abre un enlace o un correo; si el teléfono no tiene app para eso, avisa. */
 internal fun abrirEnlace(contexto: android.content.Context, intent: Intent) {
     try {
         contexto.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     } catch (e: Exception) {
-        Toast.makeText(contexto, "No hay una aplicación para abrir este enlace.", Toast.LENGTH_LONG).show()
+        Toast.makeText(contexto, Idioma.envolver(contexto).getString(R.string.cfg_sin_app), Toast.LENGTH_LONG).show()
     }
 }
 
 internal fun intentWeb(url: String) = Intent(Intent.ACTION_VIEW, Uri.parse(url))
+
+/** Nombres de cada idioma en su propio idioma (así se reconocen aunque la app esté en otro). */
+private val NOMBRES_IDIOMA = listOf("es" to "Español", "en" to "English", "pt" to "Português", "fr" to "Français")
+
+@Composable
+private fun SelectorIdioma(actual: String, onCambiar: (String) -> Unit) {
+    Text(stringResource(R.string.cfg_idioma_ayuda), style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant)
+    val opciones = listOf(Idioma.AUTO to stringResource(R.string.cfg_idioma_auto)) + NOMBRES_IDIOMA
+    opciones.forEach { (codigo, nombre) ->
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .selectable(selected = actual == codigo, onClick = { if (actual != codigo) onCambiar(codigo) }, role = Role.RadioButton)
+                .padding(vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            RadioButton(selected = actual == codigo, onClick = null)
+            Text(nombre, modifier = Modifier.padding(start = 12.dp), style = MaterialTheme.typography.bodyLarge)
+        }
+    }
+}

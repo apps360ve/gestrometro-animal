@@ -35,6 +35,11 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
+import android.app.Activity
+import androidx.annotation.StringRes
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.platform.LocalContext
+import com.gestrometro.animal.data.Idioma
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -57,14 +62,15 @@ import com.gestrometro.animal.MainViewModel
 import com.gestrometro.animal.R
 import kotlinx.coroutines.launch
 
-enum class Pantalla(val titulo: String) {
-    CALCULADORA("Calculadora de gestación"),
-    ANIMALES("Todos los animales"),
-    CONTROL("Control veterinario"),
-    CONFIG("Configuración"),
-    DONAR("Apoyar la app"),
-    FORMULARIO("Agregar nuevo animal"),
-    LEGAL("Acerca de / Legal")
+enum class Pantalla(@StringRes val titulo: Int) {
+    CALCULADORA(R.string.pant_calculadora),
+    ANIMALES(R.string.pant_animales),
+    CONTROL(R.string.pant_control),
+    CONFIG(R.string.pant_config),
+    COMENTARIOS(R.string.pant_comentarios),
+    DONAR(R.string.pant_donar),
+    FORMULARIO(R.string.pant_formulario),
+    LEGAL(R.string.pant_legal)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -75,6 +81,9 @@ fun GestrometroRoot(vm: MainViewModel = viewModel()) {
     val alcance = rememberCoroutineScope()
     val snackbar = remember { SnackbarHostState() }
 
+    val contextoApp = LocalContext.current
+    val textoCambios = stringResource(R.string.root_cambios_guardados)
+    val textoGuardado = stringResource(R.string.root_animal_guardado)
     val calc by vm.calc.collectAsStateWithLifecycle()
     val animales by vm.animales.collectAsStateWithLifecycle()
     val estadisticas by vm.estadisticas.collectAsStateWithLifecycle()
@@ -127,7 +136,7 @@ fun GestrometroRoot(vm: MainViewModel = viewModel()) {
                 Spacer(Modifier.height(8.dp))
                 listOf(Pantalla.CALCULADORA, Pantalla.ANIMALES, Pantalla.CONTROL, Pantalla.CONFIG).forEach { p ->
                     NavigationDrawerItem(
-                        label = { Text(p.titulo) },
+                        label = { Text(stringResource(p.titulo)) },
                         selected = pantalla == p,
                         onClick = {
                             if (p == Pantalla.ANIMALES) filtroLista = FiltroAnimales.TODOS
@@ -139,13 +148,19 @@ fun GestrometroRoot(vm: MainViewModel = viewModel()) {
                 if (BuildConfig.ACTUALIZADOR) {
                     // Solo en la versión fuera de Google Play (la de Play no pide donaciones).
                     NavigationDrawerItem(
-                        label = { Text(Pantalla.DONAR.titulo) },
+                        label = { Text(stringResource(Pantalla.COMENTARIOS.titulo)) },
+                        selected = pantalla == Pantalla.COMENTARIOS,
+                        onClick = { ir(Pantalla.COMENTARIOS) },
+                        modifier = Modifier.padding(horizontal = 12.dp)
+                    )
+                    NavigationDrawerItem(
+                        label = { Text(stringResource(Pantalla.DONAR.titulo)) },
                         selected = pantalla == Pantalla.DONAR,
                         onClick = { ir(Pantalla.DONAR) },
                         modifier = Modifier.padding(horizontal = 12.dp)
                     )
                     NavigationDrawerItem(
-                        label = { Text("Buscar actualización") },
+                        label = { Text(stringResource(R.string.menu_buscar_actualizacion)) },
                         selected = false,
                         onClick = {
                             alcance.launch { drawerState.close() }
@@ -165,7 +180,7 @@ fun GestrometroRoot(vm: MainViewModel = viewModel()) {
                 TopAppBar(
                     title = {
                         Text(
-                            if (pantalla == Pantalla.FORMULARIO && editando != null) "Editar animal" else pantalla.titulo,
+                            if (pantalla == Pantalla.FORMULARIO && editando != null) stringResource(R.string.pant_editar) else stringResource(pantalla.titulo),
                             fontWeight = FontWeight.Bold
                         )
                     },
@@ -174,11 +189,11 @@ fun GestrometroRoot(vm: MainViewModel = viewModel()) {
                             IconButton(onClick = {
                                 if (pantalla == Pantalla.LEGAL) pantalla = Pantalla.CONFIG else salirDelFormulario()
                             }) {
-                                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver")
+                                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.root_volver))
                             }
                         } else {
                             IconButton(onClick = { alcance.launch { drawerState.open() } }) {
-                                Icon(Icons.Filled.Menu, contentDescription = "Abrir menú")
+                                Icon(Icons.Filled.Menu, contentDescription = stringResource(R.string.root_abrir_menu))
                             }
                         }
                     },
@@ -210,12 +225,12 @@ fun GestrometroRoot(vm: MainViewModel = viewModel()) {
                         if (editando != null) {
                             vm.actualizarAnimal(animal) {
                                 pantalla = Pantalla.ANIMALES
-                                alcance.launch { snackbar.showSnackbar("Cambios guardados") }
+                                alcance.launch { snackbar.showSnackbar(textoCambios) }
                             }
                         } else {
                             vm.guardarAnimal(animal) {
                                 pantalla = Pantalla.ANIMALES
-                                alcance.launch { snackbar.showSnackbar("Animal guardado y alerta programada") }
+                                alcance.launch { snackbar.showSnackbar(textoGuardado) }
                             }
                         }
                     },
@@ -250,12 +265,18 @@ fun GestrometroRoot(vm: MainViewModel = viewModel()) {
                     onCambiarColor = vm::cambiarColorTema,
                     modoActual = modoTema,
                     onCambiarModo = vm::cambiarModoTema,
+                    idiomaActual = Idioma.elegido(contextoApp),
+                    onCambiarIdioma = { codigo ->
+                        Idioma.guardar(contextoApp, codigo)
+                        (contextoApp as? Activity)?.recreate()
+                    },
                     ocupado = ocupado,
                     onExportar = vm::exportarExcel,
                     onImportar = vm::importarExcel,
                     modifier = modificador
                 )
 
+                Pantalla.COMENTARIOS -> ComentariosScreen(modifier = modificador)
                 Pantalla.DONAR -> DonacionesScreen(modifier = modificador)
 
                 Pantalla.LEGAL -> LegalScreen(onBorrarTodo = vm::borrarTodosLosRegistros, modifier = modificador)
@@ -276,7 +297,7 @@ private fun CabeceraMenu(estadisticas: Estadisticas, onEstadistica: (FiltroAnima
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Image(
                 painter = painterResource(R.drawable.logo_gestrometro),
-                contentDescription = "Logo de Gestrómetro Animal",
+                contentDescription = stringResource(R.string.root_logo),
                 modifier = Modifier
                     .size(56.dp)
                     .clip(RoundedCornerShape(14.dp))
@@ -289,9 +310,9 @@ private fun CabeceraMenu(estadisticas: Estadisticas, onEstadistica: (FiltroAnima
             )
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-            Estadistica("Animales", estadisticas.total) { onEstadistica(FiltroAnimales.TODOS) }
-            Estadistica("En gestación", estadisticas.enGestacion) { onEstadistica(FiltroAnimales.GESTANDO) }
-            Estadistica("Paridas", estadisticas.paridas) { onEstadistica(FiltroAnimales.PARIDAS) }
+            Estadistica(stringResource(R.string.root_stat_animales), estadisticas.total) { onEstadistica(FiltroAnimales.TODOS) }
+            Estadistica(stringResource(R.string.root_stat_gestacion), estadisticas.enGestacion) { onEstadistica(FiltroAnimales.GESTANDO) }
+            Estadistica(stringResource(R.string.root_stat_paridas), estadisticas.paridas) { onEstadistica(FiltroAnimales.PARIDAS) }
         }
     }
 }
@@ -302,7 +323,7 @@ private fun Estadistica(etiqueta: String, valor: Int, onClick: () -> Unit) {
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
             .clip(RoundedCornerShape(12.dp))
-            .clickable(role = Role.Button, onClickLabel = "Ver $etiqueta", onClick = onClick)
+            .clickable(role = Role.Button, onClickLabel = stringResource(R.string.root_ver, etiqueta), onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 8.dp)
     ) {
         Text(
