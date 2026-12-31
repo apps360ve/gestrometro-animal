@@ -1,2 +1,4 @@
-• Nueva pantalla de apoyo con mensaje y botón Colaborar.
+• Nuevo: elige el idioma (Automático, Español, English, Português, Français).
+• Nuevo: envía comentarios de forma anónima, con imagen opcional.
+• Pantalla «Apoyar la app» renovada: corazón giratorio con los animales y mensaje que se escribe solo.
 • Foto de la especie más compacta en la calculadora.
