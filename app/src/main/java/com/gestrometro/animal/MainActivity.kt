@@ -29,6 +29,7 @@ class MainActivity : ComponentActivity() {
         // transparente con iconos claros porque la barra superior de la app es verde oscuro.
         enableEdgeToEdge(statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT))
         super.onCreate(savedInstanceState)
+        com.gestrometro.animal.data.Instalacion.registrarSiHaceFalta(this)
         setContent {
             val vm: MainViewModel = viewModel()
             val colorTema by vm.colorTema.collectAsStateWithLifecycle()
