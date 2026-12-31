@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import com.gestrometro.animal.R
+import com.gestrometro.animal.data.Idioma
 import com.gestrometro.animal.domain.Especies
 
 /** "1 día" / "5 días" en el idioma de la app. */
@@ -41,4 +42,13 @@ fun nombreEspecieDeId(id: String, porDefecto: String): String {
         else -> return porDefecto
     }
     return stringResource(res)
+}
+
+/** Texto de un control veterinario (nombre o detalle) en el idioma elegido. */
+@Composable
+fun textoHito(textoEs: String): String {
+    val contexto = androidx.compose.ui.platform.LocalContext.current
+    return androidx.compose.runtime.remember(textoEs, Idioma.efectivo(contexto)) {
+        com.gestrometro.animal.data.TraduccionesHito.traducir(contexto, textoEs)
+    }
 }

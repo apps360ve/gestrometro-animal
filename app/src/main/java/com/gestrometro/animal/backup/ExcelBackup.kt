@@ -6,6 +6,7 @@ import android.graphics.BitmapFactory
 import android.graphics.Matrix
 import android.media.ExifInterface
 import android.net.Uri
+import com.gestrometro.animal.R
 import android.util.Base64
 import android.util.Xml
 import com.gestrometro.animal.data.Animal
@@ -276,17 +277,26 @@ object ExcelBackup {
     // IMPORTAR
     // ---------------------------------------------------------------------------------------------
 
+    @Volatile private var contextoLectura: Context? = null
+
+    /** Texto traducido para los mensajes de error de la importación. */
+    private fun xl(@androidx.annotation.StringRes id: Int, vararg args: Any): String {
+        val c = contextoLectura ?: return ""
+        return com.gestrometro.animal.data.Idioma.envolver(c).getString(id, *args)
+    }
+
     fun leer(context: Context, uri: Uri): Lectura {
+        contextoLectura = context.applicationContext
         val temporal = File.createTempFile("respaldo", ".xlsx", context.cacheDir)
         try {
             val entrada = context.contentResolver.openInputStream(uri)
-                ?: throw ArchivoNoValido("No se pudo abrir el archivo elegido.")
+                ?: throw ArchivoNoValido(xl(R.string.xl_no_abrir))
             entrada.use { i -> temporal.outputStream().use { o -> i.copyTo(o) } }
 
             val zip = try {
                 ZipFile(temporal)
             } catch (e: Exception) {
-                throw ArchivoNoValido("El archivo no es un documento de Excel (.xlsx) válido.")
+                throw ArchivoNoValido(xl(R.string.xl_no_excel))
             }
             return zip.use { leerZip(it) }
         } finally {
@@ -298,22 +308,22 @@ object ExcelBackup {
         val rutas = try {
             rutasDeHojas(zip)
         } catch (e: Exception) {
-            throw ArchivoNoValido("El archivo no tiene el formato de un respaldo de Gestrómetro Animal.")
+            throw ArchivoNoValido(xl(R.string.xl_formato))
         }
         val rutaAnimales = rutas[HOJA_ANIMALES]
-            ?: throw ArchivoNoValido("No se encontró la hoja «Animales». Usa un archivo exportado desde Gestrómetro Animal.")
+            ?: throw ArchivoNoValido(xl(R.string.xl_sin_hoja))
 
         val compartidas = zip.getEntry("xl/sharedStrings.xml")
             ?.let { e -> zip.getInputStream(e).use { leerCadenasCompartidas(it) } }
             ?: emptyList()
 
         val hojaAnimales = abrirHoja(zip, rutaAnimales, compartidas)
-        if (hojaAnimales.isEmpty()) throw ArchivoNoValido("La hoja «Animales» está vacía.")
+        if (hojaAnimales.isEmpty()) throw ArchivoNoValido(xl(R.string.xl_hoja_vacia))
 
         val columnas = HashMap<String, Int>()
         hojaAnimales[0].forEach { (col, texto) -> columnas[texto.trim().lowercase()] = col }
         if (H_ARETE.lowercase() !in columnas || H_ESPECIE.lowercase() !in columnas || H_MONTA.lowercase() !in columnas) {
-            throw ArchivoNoValido("Faltan columnas obligatorias (Arete / Identificador, Especie, Fecha de monta).")
+            throw ArchivoNoValido(xl(R.string.xl_faltan_cols))
         }
 
         val filas = ArrayList<FilaImportada>()
@@ -327,12 +337,12 @@ object ExcelBackup {
             val arete = c(H_ARETE)
             val especie = c(H_ESPECIE)
             val monta = parsearFecha(c(H_MONTA))
-            if (arete.isBlank()) { errores += "Fila $numero: falta el arete o identificador."; continue }
-            if (especie.isBlank()) { errores += "Fila $numero: falta la especie."; continue }
-            if (monta == null) { errores += "Fila $numero: la fecha de monta no es válida."; continue }
+            if (arete.isBlank()) { errores += xl(R.string.xl_fila_sin_arete, numero); continue }
+            if (especie.isBlank()) { errores += xl(R.string.xl_fila_sin_especie, numero); continue }
+            if (monta == null) { errores += xl(R.string.xl_fila_monta, numero); continue }
             val parto = parsearFecha(c(H_PARTO))
                 ?: Especies.porNombre(especie)?.let { monta.plusDays(it.promedio.toLong()) }
-            if (parto == null) { errores += "Fila $numero: falta la fecha probable de parto."; continue }
+            if (parto == null) { errores += xl(R.string.xl_fila_sin_parto, numero); continue }
 
             val servicio = c(H_SERVICIO).takeIf { it in Animal.TIPOS_SERVICIO } ?: Animal.TIPO_NO_ESPECIFICADO
             val estado = c(H_ESTADO).lowercase()
@@ -428,7 +438,7 @@ object ExcelBackup {
     // ---------- Lectura del XML de Excel ----------
 
     private fun abrirHoja(zip: ZipFile, ruta: String, compartidas: List<String>): List<Map<Int, String>> {
-        val entrada = zip.getEntry(ruta) ?: throw ArchivoNoValido("El archivo está incompleto.")
+        val entrada = zip.getEntry(ruta) ?: throw ArchivoNoValido(xl(R.string.xl_incompleto))
         return zip.getInputStream(entrada).use { leerHoja(it, compartidas) }
     }
 

@@ -88,4 +88,15 @@
     <string name="com_limite">Muitos comentários foram enviados em pouco tempo. Tente novamente mais tarde.</string>
     <string name="com_correo">Seu e-mail (opcional)</string>
     <string name="com_correo_nota">Só se quiser uma resposta. É usado apenas para isso.</string>
+    <string name="xl_no_abrir">Não foi possível abrir o arquivo escolhido.</string>
+    <string name="xl_no_excel">O arquivo não é um documento Excel (.xlsx) válido.</string>
+    <string name="xl_formato">O arquivo não tem o formato de um backup do Gestrómetro Animal.</string>
+    <string name="xl_sin_hoja">A planilha "Animales" não foi encontrada. Use um arquivo exportado do Gestrómetro Animal.</string>
+    <string name="xl_hoja_vacia">A planilha "Animales" está vazia.</string>
+    <string name="xl_faltan_cols">Faltam colunas obrigatórias (Arete / Identificador, Especie, Fecha de monta).</string>
+    <string name="xl_incompleto">O arquivo está incompleto.</string>
+    <string name="xl_fila_sin_arete">Linha %1$d: falta o brinco ou identificador.</string>
+    <string name="xl_fila_sin_especie">Linha %1$d: falta a espécie.</string>
+    <string name="xl_fila_monta">Linha %1$d: a data de cobertura não é válida.</string>
+    <string name="xl_fila_sin_parto">Linha %1$d: falta a data provável do parto.</string>
 </resources>

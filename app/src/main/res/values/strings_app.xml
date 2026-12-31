@@ -90,4 +90,15 @@
     <string name="don_l_routing" translatable="false">Routing</string>
     <string name="com_correo">Tu correo (opcional)</string>
     <string name="com_correo_nota">Solo si quieres que te responda. Se usa únicamente para eso.</string>
+    <string name="xl_no_abrir">No se pudo abrir el archivo elegido.</string>
+    <string name="xl_no_excel">El archivo no es un documento de Excel (.xlsx) válido.</string>
+    <string name="xl_formato">El archivo no tiene el formato de un respaldo de Gestrómetro Animal.</string>
+    <string name="xl_sin_hoja">No se encontró la hoja «Animales». Usa un archivo exportado desde Gestrómetro Animal.</string>
+    <string name="xl_hoja_vacia">La hoja «Animales» está vacía.</string>
+    <string name="xl_faltan_cols">Faltan columnas obligatorias (Arete / Identificador, Especie, Fecha de monta).</string>
+    <string name="xl_incompleto">El archivo está incompleto.</string>
+    <string name="xl_fila_sin_arete">Fila %1$d: falta el arete o identificador.</string>
+    <string name="xl_fila_sin_especie">Fila %1$d: falta la especie.</string>
+    <string name="xl_fila_monta">Fila %1$d: la fecha de monta no es válida.</string>
+    <string name="xl_fila_sin_parto">Fila %1$d: falta la fecha probable de parto.</string>
 </resources>

@@ -152,7 +152,7 @@ fun ControlVeterinarioScreen(
             title = { Text(stringResource(R.string.control_marcar_titulo)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Text("${item.hito.nombre}\n${item.animal.titulo}", fontWeight = FontWeight.SemiBold)
+                    Text("${textoHito(item.hito.nombre)}\n${item.animal.titulo}", fontWeight = FontWeight.SemiBold)
                     Text(stringResource(R.string.control_que_dia), style = MaterialTheme.typography.bodyMedium)
                     SelectorFecha(fecha = fecha, hoy = hoy, onFecha = { fecha = it })
                 }
@@ -175,7 +175,7 @@ fun ControlVeterinarioScreen(
                 Text(
                     stringResource(
                         R.string.control_quitar_mensaje,
-                        item.hito.nombre,
+                        textoHito(item.hito.nombre),
                         item.animal.titulo,
                         item.realizada?.corto().orEmpty()
                     )
@@ -208,8 +208,8 @@ private fun FilaControl(item: ItemControl, hoy: LocalDate, onClick: () -> Unit) 
         ) {
             Text(item.emoji, style = MaterialTheme.typography.headlineSmall)
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(item.hito.nombre, fontWeight = FontWeight.SemiBold)
-                Text(item.hito.detalle, style = MaterialTheme.typography.bodySmall)
+                Text(textoHito(item.hito.nombre), fontWeight = FontWeight.SemiBold)
+                Text(textoHito(item.hito.detalle), style = MaterialTheme.typography.bodySmall)
                 Text(
                     stringResource(R.string.control_prevista, item.animal.titulo, item.prevista.corto()),
                     style = MaterialTheme.typography.bodySmall,

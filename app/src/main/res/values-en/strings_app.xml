@@ -88,4 +88,15 @@
     <string name="com_limite">Too many comments were sent in a short time. Please try again later.</string>
     <string name="com_correo">Your email (optional)</string>
     <string name="com_correo_nota">Only if you want a reply. It is used only for that.</string>
+    <string name="xl_no_abrir">The chosen file could not be opened.</string>
+    <string name="xl_no_excel">The file is not a valid Excel (.xlsx) document.</string>
+    <string name="xl_formato">The file does not have the format of a Gestrómetro Animal backup.</string>
+    <string name="xl_sin_hoja">The "Animales" sheet was not found. Use a file exported from Gestrómetro Animal.</string>
+    <string name="xl_hoja_vacia">The "Animales" sheet is empty.</string>
+    <string name="xl_faltan_cols">Required columns are missing (Arete / Identificador, Especie, Fecha de monta).</string>
+    <string name="xl_incompleto">The file is incomplete.</string>
+    <string name="xl_fila_sin_arete">Row %1$d: the tag or identifier is missing.</string>
+    <string name="xl_fila_sin_especie">Row %1$d: the species is missing.</string>
+    <string name="xl_fila_monta">Row %1$d: the breeding date is not valid.</string>
+    <string name="xl_fila_sin_parto">Row %1$d: the expected birth date is missing.</string>
 </resources>

@@ -423,8 +423,8 @@ private fun HitosSugeridos(perfil: PerfilGestacion, monta: LocalDate, resultado:
                     Row(verticalAlignment = Alignment.Top) {
                         Text(if (pasado) "🕒" else "🗓️", modifier = Modifier.padding(end = 8.dp))
                         Column(Modifier.weight(1f)) {
-                            Text(hito.nombre, fontWeight = FontWeight.SemiBold)
-                            Text(hito.detalle, style = MaterialTheme.typography.bodyMedium)
+                            Text(textoHito(hito.nombre), fontWeight = FontWeight.SemiBold)
+                            Text(textoHito(hito.detalle), style = MaterialTheme.typography.bodyMedium)
                             Text(
                                 lineaFecha,
                                 style = MaterialTheme.typography.bodySmall,

@@ -88,4 +88,15 @@
     <string name="com_limite">Trop d\'avis ont été envoyés en peu de temps. Réessayez plus tard.</string>
     <string name="com_correo">Votre e-mail (facultatif)</string>
     <string name="com_correo_nota">Seulement si vous souhaitez une réponse. Il n\'est utilisé que pour cela.</string>
+    <string name="xl_no_abrir">Impossible d\'ouvrir le fichier choisi.</string>
+    <string name="xl_no_excel">Le fichier n\'est pas un document Excel (.xlsx) valide.</string>
+    <string name="xl_formato">Le fichier n\'a pas le format d\'une sauvegarde de Gestrómetro Animal.</string>
+    <string name="xl_sin_hoja">La feuille "Animales" est introuvable. Utilisez un fichier exporté depuis Gestrómetro Animal.</string>
+    <string name="xl_hoja_vacia">La feuille "Animales" est vide.</string>
+    <string name="xl_faltan_cols">Colonnes obligatoires manquantes (Arete / Identificador, Especie, Fecha de monta).</string>
+    <string name="xl_incompleto">Le fichier est incomplet.</string>
+    <string name="xl_fila_sin_arete">Ligne %1$d : l\'identifiant ou la boucle est manquant(e).</string>
+    <string name="xl_fila_sin_especie">Ligne %1$d : l\'espèce est manquante.</string>
+    <string name="xl_fila_monta">Ligne %1$d : la date de saillie n\'est pas valide.</string>
+    <string name="xl_fila_sin_parto">Ligne %1$d : la date de mise bas prévue est manquante.</string>
 </resources>
