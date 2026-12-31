@@ -71,7 +71,7 @@
     <string name="don_l_cuenta">Account number</string>
     <string name="don_l_cedula">ID number</string>
     <string name="don_l_telefono">Phone</string>
-    <string name="com_info">Your opinion helps us improve. It is completely anonymous: we don\'t ask for your name or email.</string>
+    <string name="com_info">Your opinion helps us improve. It is anonymous: we don\'t ask for your name and email is optional.</string>
     <string name="com_sugerencia">Suggestion</string>
     <string name="com_problema">Problem</string>
     <string name="com_felicitacion">Compliment</string>
@@ -86,4 +86,6 @@
     <string name="com_otro">Write another</string>
     <string name="com_error">Could not send. Check your connection and try again.</string>
     <string name="com_limite">Too many comments were sent in a short time. Please try again later.</string>
+    <string name="com_correo">Your email (optional)</string>
+    <string name="com_correo_nota">Only if you want a reply. It is used only for that.</string>
 </resources>

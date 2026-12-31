@@ -1,2 +1,2 @@
-• Comentarios: los botones de tipo ya muestran la palabra completa.
-• Pantalla de apoyo más limpia.
+• Comentarios: los tres tipos en una sola línea.
+• Comentarios: puedes dejar tu correo (opcional) si quieres respuesta.

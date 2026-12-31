@@ -71,7 +71,7 @@
     <string name="don_l_cuenta">Numéro de compte</string>
     <string name="don_l_cedula">Pièce d\'identité (cédula)</string>
     <string name="don_l_telefono">Téléphone</string>
-    <string name="com_info">Votre avis nous aide à nous améliorer. Il est totalement anonyme : nous ne demandons ni nom ni e-mail.</string>
+    <string name="com_info">Votre avis nous aide à nous améliorer. Il est anonyme : nous ne demandons pas votre nom et l\'e-mail est facultatif.</string>
     <string name="com_sugerencia">Suggestion</string>
     <string name="com_problema">Problème</string>
     <string name="com_felicitacion">Félicitations</string>
@@ -86,4 +86,6 @@
     <string name="com_otro">Écrire un autre</string>
     <string name="com_error">Envoi impossible. Vérifiez votre connexion et réessayez.</string>
     <string name="com_limite">Trop d\'avis ont été envoyés en peu de temps. Réessayez plus tard.</string>
+    <string name="com_correo">Votre e-mail (facultatif)</string>
+    <string name="com_correo_nota">Seulement si vous souhaitez une réponse. Il n\'est utilisé que pour cela.</string>
 </resources>

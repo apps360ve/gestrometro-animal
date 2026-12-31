@@ -71,7 +71,7 @@
     <string name="don_l_cuenta">Número da conta</string>
     <string name="don_l_cedula">Documento (cédula)</string>
     <string name="don_l_telefono">Telefone</string>
-    <string name="com_info">Sua opinião nos ajuda a melhorar. É totalmente anônima: não pedimos nome nem e-mail.</string>
+    <string name="com_info">Sua opinião nos ajuda a melhorar. É anônima: não pedimos seu nome e o e-mail é opcional.</string>
     <string name="com_sugerencia">Sugestão</string>
     <string name="com_problema">Problema</string>
     <string name="com_felicitacion">Elogio</string>
@@ -86,4 +86,6 @@
     <string name="com_otro">Escrever outro</string>
     <string name="com_error">Não foi possível enviar. Verifique sua conexão e tente novamente.</string>
     <string name="com_limite">Muitos comentários foram enviados em pouco tempo. Tente novamente mais tarde.</string>
+    <string name="com_correo">Seu e-mail (opcional)</string>
+    <string name="com_correo_nota">Só se quiser uma resposta. É usado apenas para isso.</string>
 </resources>

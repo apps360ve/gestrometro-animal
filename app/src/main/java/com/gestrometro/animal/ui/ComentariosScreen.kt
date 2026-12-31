@@ -62,13 +62,13 @@ private enum class EstadoEnvio { EDITANDO, ENVIANDO, ENVIADO, ERROR, LIMITE }
  * Comentarios anónimos: no se pide nombre ni correo. Se envían a una función de Supabase que los reenvía
  * por correo al desarrollador (con una imagen opcional). Solo existe en la versión «directo» (con internet).
  */
-@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 fun ComentariosScreen(modifier: Modifier = Modifier) {
     val contexto = LocalContext.current
     val alcance = rememberCoroutineScope()
     var tipo by rememberSaveable { mutableIntStateOf(0) }
     var texto by rememberSaveable { mutableStateOf("") }
+    var correo by rememberSaveable { mutableStateOf("") }
     var imagenUri by rememberSaveable { mutableStateOf<String?>(null) }
     var estado by remember { mutableStateOf(EstadoEnvio.EDITANDO) }
     val miniatura = remember(imagenUri) { imagenUri?.let { cargarMiniatura(contexto, Uri.parse(it)) } }
@@ -113,12 +113,19 @@ fun ComentariosScreen(modifier: Modifier = Modifier) {
             stringResource(R.string.com_problema),
             stringResource(R.string.com_felicitacion)
         )
-        androidx.compose.foundation.layout.FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+        androidx.compose.foundation.layout.Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             etiquetas.forEachIndexed { i, e ->
-                FilterChip(selected = tipo == i, onClick = { tipo = i }, label = { Text(e, maxLines = 1, softWrap = false) })
+                FilterChip(
+                    selected = tipo == i,
+                    onClick = { tipo = i },
+                    modifier = Modifier.weight(1f),
+                    label = {
+                        Text(e, fontSize = 13.sp, maxLines = 1, softWrap = false, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+                    }
+                )
             }
         }
 
@@ -154,6 +161,16 @@ fun ComentariosScreen(modifier: Modifier = Modifier) {
             modifier = Modifier.fillMaxWidth().heightIn(min = 140.dp)
         )
 
+        OutlinedTextField(
+            value = correo,
+            onValueChange = { if (it.length <= 120) correo = it.trim() },
+            label = { Text(stringResource(R.string.com_correo)) },
+            supportingText = { Text(stringResource(R.string.com_correo_nota)) },
+            singleLine = true,
+            keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Email),
+            modifier = Modifier.fillMaxWidth()
+        )
+
         when (estado) {
             EstadoEnvio.ERROR -> Text(stringResource(R.string.com_error), color = MaterialTheme.colorScheme.error)
             EstadoEnvio.LIMITE -> Text(stringResource(R.string.com_limite), color = MaterialTheme.colorScheme.error)
@@ -165,9 +182,10 @@ fun ComentariosScreen(modifier: Modifier = Modifier) {
                 estado = EstadoEnvio.ENVIANDO
                 val mensaje = texto.trim()
                 val clave = TIPOS[tipo]
+                val contacto = correo.takeIf { it.contains("@") && it.contains(".") }.orEmpty()
                 val uri = imagenUri?.let { Uri.parse(it) }
                 alcance.launch {
-                    val codigo = withContext(Dispatchers.IO) { enviarComentario(contexto, clave, mensaje, uri) }
+                    val codigo = withContext(Dispatchers.IO) { enviarComentario(contexto, clave, mensaje, uri, contacto) }
                     estado = when (codigo) {
                         200 -> EstadoEnvio.ENVIADO
                         429 -> EstadoEnvio.LIMITE
@@ -218,12 +236,13 @@ private fun cargarMiniatura(contexto: Context, uri: Uri): Bitmap? = try {
 }
 
 /** Envía el comentario; devuelve el código HTTP (200 = enviado, 429 = demasiados envíos, otro = error). */
-private fun enviarComentario(contexto: Context, tipo: String, mensaje: String, imagen: Uri?): Int = try {
+private fun enviarComentario(contexto: Context, tipo: String, mensaje: String, imagen: Uri?, correo: String): Int = try {
     val json = JSONObject()
         .put("tipo", tipo)
         .put("mensaje", mensaje)
         .put("version", BuildConfig.VERSION_NAME)
         .put("idioma", Idioma.efectivo(contexto))
+    if (correo.isNotEmpty()) json.put("correo", correo)
     if (imagen != null) {
         comprimirImagen(contexto, imagen)?.let { json.put("imagen", Base64.encodeToString(it, Base64.NO_WRAP)) }
     }

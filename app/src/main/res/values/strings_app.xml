@@ -71,7 +71,7 @@
     <string name="don_l_cuenta">Número de cuenta</string>
     <string name="don_l_cedula">Cédula</string>
     <string name="don_l_telefono">Teléfono</string>
-    <string name="com_info">Tu opinión nos ayuda a mejorar. Es completamente anónima: no pedimos nombre ni correo.</string>
+    <string name="com_info">Tu opinión nos ayuda a mejorar. Es anónima: no pedimos tu nombre y el correo es opcional.</string>
     <string name="com_sugerencia">Sugerencia</string>
     <string name="com_problema">Problema</string>
     <string name="com_felicitacion">Felicitación</string>
@@ -88,4 +88,6 @@
     <string name="com_limite">Se han enviado muchos comentarios en poco tiempo. Inténtalo de nuevo más tarde.</string>
     <string name="don_l_binance_id" translatable="false">Binance ID</string>
     <string name="don_l_routing" translatable="false">Routing</string>
+    <string name="com_correo">Tu correo (opcional)</string>
+    <string name="com_correo_nota">Solo si quieres que te responda. Se usa únicamente para eso.</string>
 </resources>
