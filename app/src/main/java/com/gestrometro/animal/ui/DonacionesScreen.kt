@@ -113,13 +113,6 @@ fun DonacionesScreen(modifier: Modifier = Modifier) {
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         CorazonGiratorio()
-        Text(
-            stringResource(R.string.don_gira),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth()
-        )
         MensajeEscribiendose()
 
         Button(

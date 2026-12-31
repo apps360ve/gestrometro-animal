@@ -62,6 +62,7 @@ private enum class EstadoEnvio { EDITANDO, ENVIANDO, ENVIADO, ERROR, LIMITE }
  * Comentarios anónimos: no se pide nombre ni correo. Se envían a una función de Supabase que los reenvía
  * por correo al desarrollador (con una imagen opcional). Solo existe en la versión «directo» (con internet).
  */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 fun ComentariosScreen(modifier: Modifier = Modifier) {
     val contexto = LocalContext.current
@@ -112,9 +113,12 @@ fun ComentariosScreen(modifier: Modifier = Modifier) {
             stringResource(R.string.com_problema),
             stringResource(R.string.com_felicitacion)
         )
-        androidx.compose.foundation.layout.Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        androidx.compose.foundation.layout.FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
             etiquetas.forEachIndexed { i, e ->
-                FilterChip(selected = tipo == i, onClick = { tipo = i }, label = { Text(e) })
+                FilterChip(selected = tipo == i, onClick = { tipo = i }, label = { Text(e, maxLines = 1, softWrap = false) })
             }
         }
 
