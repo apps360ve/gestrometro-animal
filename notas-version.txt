@@ -1,2 +1,1 @@
-• Toda la app traducida, incluidos los controles veterinarios de cada especie (Español, English, Português, Français).
-• Contador anónimo de instalaciones (sin datos personales).
+• El contador de instalaciones ya no cuenta dos veces un teléfono que reinstala la app.
