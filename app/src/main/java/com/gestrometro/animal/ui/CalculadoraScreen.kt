@@ -131,7 +131,7 @@ fun CalculadoraScreen(
             .wrapContentWidth(Alignment.CenterHorizontally)
             .widthIn(max = 640.dp)
             .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         // ---------- Entradas ----------
         Card(
@@ -140,25 +140,7 @@ fun CalculadoraScreen(
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
             elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
         ) {
-            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(stringResource(R.string.calc_datos_hembra), style = MaterialTheme.typography.titleMedium)
-                val especieElegida = Especies.porId(calc.especieId)
-                FotoEspecie(
-                    especieId = especieElegida.id,
-                    emoji = especieElegida.emoji,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(88.dp),
-                    tamanoEmoji = 44.sp
-                )
-                Text(
-                    stringResource(
-                        R.string.calc_foto_referencial,
-                        nombreEspecieDeId(especieElegida.id, especieElegida.nombre)
-                    ),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+            Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 EspecieSelector(calc, onCambioCalc)
                 Text(stringResource(R.string.calc_fecha_monta), style = MaterialTheme.typography.labelLarge)
                 SelectorFecha(
@@ -242,10 +224,10 @@ private fun TarjetaResultado(
     ) {
         Column(
             modifier = Modifier
-                .padding(14.dp)
+                .padding(start = 12.dp, end = 12.dp, top = 4.dp, bottom = 12.dp)
                 .fillMaxWidth(),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+            verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(
@@ -253,7 +235,7 @@ private fun TarjetaResultado(
                     style = MaterialTheme.typography.labelLarge,
                     modifier = Modifier.weight(1f)
                 )
-                IconButton(onClick = onCampanita) {
+                IconButton(onClick = onCampanita, modifier = Modifier.size(36.dp)) {
                     Icon(
                         imageVector = if (recordatorioActivo) Icons.Filled.NotificationsActive else Icons.Filled.Notifications,
                         contentDescription = if (recordatorioActivo) {
@@ -306,8 +288,6 @@ private fun TarjetaResultado(
                 textAlign = TextAlign.Center
             )
 
-            Spacer(Modifier.height(4.dp))
-
             val textoRestante = when {
                 resultado.diasRestantes > 0 ->
                     stringResource(R.string.calc_faltan, textoDias(resultado.diasRestantes))
@@ -316,7 +296,7 @@ private fun TarjetaResultado(
             }
             Text(
                 textoRestante,
-                fontSize = 22.sp,
+                fontSize = 20.sp,
                 fontWeight = FontWeight.ExtraBold,
                 color = MaterialTheme.colorScheme.primary,
                 textAlign = TextAlign.Center
@@ -349,8 +329,6 @@ private fun TarjetaResultado(
                     textAlign = TextAlign.Center
                 )
             }
-
-            Spacer(Modifier.height(4.dp))
 
             Button(onClick = onGuardarEnRebano, modifier = Modifier.fillMaxWidth()) {
                 Icon(Icons.Filled.Save, contentDescription = null)
