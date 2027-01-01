@@ -87,26 +87,17 @@ fun SelectorApariencia(
     colorActual: Int?,
     onCambiarColor: (Int?) -> Unit
 ) {
-    // ---- Modo de pantalla ----
-    Text(stringResource(R.string.color_modo_pantalla), style = MaterialTheme.typography.titleSmall)
-    val modos = listOf(
-        Triple(Preferencias.MODO_SISTEMA, stringResource(R.string.color_modo_sistema), Icons.Filled.SettingsBrightness),
-        Triple(Preferencias.MODO_CLARO, stringResource(R.string.color_modo_claro), Icons.Filled.LightMode),
-        Triple(Preferencias.MODO_OSCURO, stringResource(R.string.color_modo_nocturno), Icons.Filled.DarkMode)
+    // ---- Modo de pantalla (menú desplegable) ----
+    Text(stringResource(R.string.color_modo_pantalla), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    CampoMenu(
+        opciones = listOf(
+            Preferencias.MODO_SISTEMA.toString() to stringResource(R.string.color_modo_sistema),
+            Preferencias.MODO_CLARO.toString() to stringResource(R.string.color_modo_claro),
+            Preferencias.MODO_OSCURO.toString() to stringResource(R.string.color_modo_nocturno)
+        ),
+        seleccionada = modoActual.toString(),
+        onElegir = { onCambiarModo(it.toInt()) }
     )
-    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-        modos.forEachIndexed { i, (valor, texto, icono) ->
-            SegmentedButton(
-                selected = modoActual == valor,
-                onClick = { onCambiarModo(valor) },
-                shape = SegmentedButtonDefaults.itemShape(index = i, count = modos.size),
-                icon = { SegmentedButtonDefaults.Icon(active = modoActual == valor) {
-                    Icon(icono, contentDescription = null, modifier = Modifier.size(SegmentedButtonDefaults.IconSize))
-                } },
-                label = { Text(texto, maxLines = 1) }
-            )
-        }
-    }
     Text(
         when (modoActual) {
             Preferencias.MODO_CLARO -> stringResource(R.string.color_desc_claro)
@@ -117,31 +108,38 @@ fun SelectorApariencia(
         color = MaterialTheme.colorScheme.onSurfaceVariant
     )
 
-    // ---- Color de la app ----
-    Text(stringResource(R.string.color_color_app), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 4.dp))
-    FlowRow(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
-    ) {
+    // ---- Color de la app: una sola fila de puntos ----
+    Text(stringResource(R.string.color_color_app), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp))
+    var abierto by remember { mutableStateOf(false) }
+    val presetActual = PRESETS.firstOrNull { if (it.predeterminado) colorActual == null else colorActual == it.color.toArgb() }
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
         PRESETS.forEach { p ->
-            val seleccionado = if (p.predeterminado) colorActual == null else colorActual == p.color.toArgb()
-            Muestra(
+            val seleccionado = p === presetActual && !abierto
+            Punto(
                 nombre = stringResource(p.nombre),
-                color = p.color,
+                fondo = Brush.linearGradient(listOf(p.color, p.color)),
+                anillo = p.color,
                 seleccionado = seleccionado,
-                onClick = { onCambiarColor(if (p.predeterminado) null else p.color.toArgb()) }
+                onClick = { abierto = false; onCambiarColor(if (p.predeterminado) null else p.color.toArgb()) }
             )
+        }
+        Punto(
+            nombre = stringResource(R.string.color_personalizado),
+            fondo = Brush.sweepGradient(listOf(Color(0xFFF44336), Color(0xFFFFC107), Color(0xFF4CAF50), Color(0xFF03A9F4), Color(0xFF673AB7), Color(0xFFE91E63), Color(0xFFF44336))),
+            anillo = MaterialTheme.colorScheme.onSurfaceVariant,
+            seleccionado = abierto || (presetActual == null && colorActual != null),
+            onClick = { abierto = !abierto }
+        )
+    }
+    val nombreActual = presetActual?.let { stringResource(it.nombre) } ?: stringResource(R.string.color_personalizado)
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+        Text(stringResource(R.string.color_seleccionado, nombreActual), style = MaterialTheme.typography.bodyMedium)
+        TextButton(onClick = { abierto = false; onCambiarColor(null) }, enabled = colorActual != null) {
+            Text(stringResource(R.string.color_restablecer))
         }
     }
 
     // ---- Color personalizado (plegable) ----
-    var abierto by remember { mutableStateOf(false) }
-    TextButton(onClick = { abierto = !abierto }, modifier = Modifier.fillMaxWidth()) {
-        Icon(if (abierto) Icons.Filled.ExpandLess else Icons.Filled.ExpandMore, contentDescription = null)
-        Spacer(Modifier.width(8.dp))
-        Text(stringResource(R.string.color_personalizado))
-    }
     AnimatedVisibility(visible = abierto) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             val hsvInicial = remember(colorActual) {
@@ -200,51 +198,40 @@ fun SelectorApariencia(
             }
         }
     }
-    OutlinedButton(
-        onClick = { onCambiarColor(null) },
-        enabled = colorActual != null,
-        modifier = Modifier.fillMaxWidth()
-    ) { Text(stringResource(R.string.color_volver_verde)) }
 }
 
 @Composable
-private fun Muestra(nombre: String, color: Color, seleccionado: Boolean, onClick: () -> Unit) {
-    val borde by animateColorAsState(
-        if (seleccionado) MaterialTheme.colorScheme.primary else Color.Transparent,
-        label = "borde"
-    )
+private fun Punto(nombre: String, fondo: Brush, anillo: Color, seleccionado: Boolean, onClick: () -> Unit) {
     val descripcion = stringResource(R.string.color_desc_muestra, nombre)
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
+    Box(
         modifier = Modifier
-            .width(68.dp)
-            .clip(RoundedCornerShape(16.dp))
+            .size(36.dp)
+            .clip(CircleShape)
             .clickable(role = Role.RadioButton, onClick = onClick)
             .semantics { contentDescription = descripcion }
-            .padding(vertical = 4.dp)
+            .then(if (seleccionado) Modifier.border(2.dp, anillo, CircleShape) else Modifier),
+        contentAlignment = Alignment.Center
     ) {
         Box(
-            modifier = Modifier
-                .size(52.dp)
-                .border(3.dp, borde, CircleShape)
-                .padding(5.dp)
+            Modifier
+                .size(if (seleccionado) 26.dp else 30.dp)
                 .clip(CircleShape)
-                .background(color),
-            contentAlignment = Alignment.Center
-        ) {
-            if (seleccionado) {
-                Icon(
-                    Icons.Filled.Check,
-                    contentDescription = null,
-                    tint = if (color.luminance() > 0.5f) Color.Black else Color.White
-                )
-            }
-        }
-        Text(
-            nombre,
-            style = MaterialTheme.typography.labelSmall,
-            color = if (seleccionado) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 1
+                .background(fondo)
         )
     }
+}
+
+/** Resumen de una línea de la tarjeta «Apariencia», p. ej. «Verde · Sistema». */
+@Composable
+fun resumenApariencia(modoActual: Int, colorActual: Int?): String {
+    val color = PRESETS.firstOrNull { if (it.predeterminado) colorActual == null else colorActual == it.color.toArgb() }
+        ?.let { stringResource(it.nombre) } ?: stringResource(R.string.color_personalizado)
+    val modo = stringResource(
+        when (modoActual) {
+            Preferencias.MODO_CLARO -> R.string.color_modo_claro
+            Preferencias.MODO_OSCURO -> R.string.color_modo_nocturno
+            else -> R.string.color_modo_sistema
+        }
+    )
+    return "$color · $modo"
 }

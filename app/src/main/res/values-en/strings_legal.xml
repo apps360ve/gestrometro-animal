@@ -80,4 +80,6 @@
         <item quantity="one">⚠️ Birth coming up: %1$s (%2$s) is about %3$d day from its expected birth date (%4$s). Get the birthing area ready.</item>
         <item quantity="other">⚠️ Birth coming up: %1$s (%2$s) is about %3$d days from its expected birth date (%4$s). Get the birthing area ready.</item>
     </plurals>
+    <string name="color_seleccionado">Selected: %1$s</string>
+    <string name="color_restablecer">Reset</string>
 </resources>

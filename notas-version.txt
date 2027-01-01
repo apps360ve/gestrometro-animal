@@ -1,1 +1,3 @@
-• El contador de instalaciones ya no cuenta dos veces un teléfono que reinstala la app.
+• Configuración más ordenada: secciones desplegables, menú para el idioma y el modo de pantalla.
+• Colores en una sola fila, más compactos.
+• Fechas de parto más pequeñas y control de preñez desplegable.

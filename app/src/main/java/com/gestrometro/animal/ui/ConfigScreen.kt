@@ -4,6 +4,13 @@ import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
 import android.widget.Toast
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Gavel
+import androidx.compose.material.icons.filled.Inventory2
+import androidx.compose.material.icons.filled.Language
+import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.filled.Palette
+import androidx.compose.material.icons.filled.SystemUpdate
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -92,21 +99,27 @@ fun ConfigScreen(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        TarjetaConfig(stringResource(R.string.cfg_apariencia)) {
+        TarjetaPlegable(
+            stringResource(R.string.cfg_apariencia), Icons.Filled.Palette,
+            resumen = resumenApariencia(modoActual, colorActual), abiertaInicial = true
+        ) {
             SelectorApariencia(modoActual, onCambiarModo, colorActual, onCambiarColor)
         }
 
-        TarjetaConfig(stringResource(R.string.cfg_idioma)) {
+        TarjetaPlegable(
+            stringResource(R.string.cfg_idioma), Icons.Filled.Language,
+            resumen = nombreIdioma(idiomaActual)
+        ) {
             SelectorIdioma(idiomaActual, onCambiarIdioma)
         }
 
         if (BuildConfig.ACTUALIZADOR) {
-            TarjetaConfig(stringResource(R.string.cfg_actualizacion)) {
+            TarjetaPlegable(stringResource(R.string.cfg_actualizacion), Icons.Filled.SystemUpdate) {
                 ContenidoActualizacion(viewModel<ActualizacionViewModel>())
             }
         }
 
-        TarjetaConfig(stringResource(R.string.cfg_alertas)) {
+        TarjetaPlegable(stringResource(R.string.cfg_alertas), Icons.Filled.Notifications) {
             Text(stringResource(R.string.cfg_dias_anticipacion), style = MaterialTheme.typography.bodyMedium)
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 OutlinedButton(onClick = { cambiarDias(dias - 1) }) { Text("−") }
@@ -141,7 +154,7 @@ fun ConfigScreen(
             ) { Text(stringResource(R.string.cfg_ajustes_notif)) }
         }
 
-        TarjetaConfig(stringResource(R.string.cfg_respaldo)) {
+        TarjetaPlegable(stringResource(R.string.cfg_respaldo), Icons.Filled.Inventory2) {
             Text(
                 stringResource(R.string.cfg_respaldo_texto),
                 style = MaterialTheme.typography.bodyMedium
@@ -164,7 +177,7 @@ fun ConfigScreen(
             )
         }
 
-        TarjetaConfig(stringResource(R.string.pant_legal)) {
+        TarjetaPlegable(stringResource(R.string.pant_legal), Icons.Filled.Gavel) {
             Text(
                 stringResource(R.string.cfg_legal_texto),
                 style = MaterialTheme.typography.bodyMedium
@@ -261,20 +274,14 @@ internal fun intentWeb(url: String) = Intent(Intent.ACTION_VIEW, Uri.parse(url))
 private val NOMBRES_IDIOMA = listOf("es" to "Español", "en" to "English", "pt" to "Português", "fr" to "Français")
 
 @Composable
+private fun nombreIdioma(codigo: String): String =
+    if (codigo == Idioma.AUTO) stringResource(R.string.cfg_idioma_auto)
+    else NOMBRES_IDIOMA.firstOrNull { it.first == codigo }?.second ?: codigo
+
+@Composable
 private fun SelectorIdioma(actual: String, onCambiar: (String) -> Unit) {
     Text(stringResource(R.string.cfg_idioma_ayuda), style = MaterialTheme.typography.bodySmall,
         color = MaterialTheme.colorScheme.onSurfaceVariant)
     val opciones = listOf(Idioma.AUTO to stringResource(R.string.cfg_idioma_auto)) + NOMBRES_IDIOMA
-    opciones.forEach { (codigo, nombre) ->
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .selectable(selected = actual == codigo, onClick = { if (actual != codigo) onCambiar(codigo) }, role = Role.RadioButton)
-                .padding(vertical = 4.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            RadioButton(selected = actual == codigo, onClick = null)
-            Text(nombre, modifier = Modifier.padding(start = 12.dp), style = MaterialTheme.typography.bodyLarge)
-        }
-    }
+    CampoMenu(opciones = opciones, seleccionada = actual, onElegir = onCambiar)
 }

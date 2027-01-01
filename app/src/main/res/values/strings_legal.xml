@@ -80,4 +80,6 @@
         <item quantity="one">⚠️ Parto cercano: %1$s (%2$s) está a unos %3$d día de su fecha probable de parto (%4$s). Prepara el área de parición.</item>
         <item quantity="other">⚠️ Parto cercano: %1$s (%2$s) está a unos %3$d días de su fecha probable de parto (%4$s). Prepara el área de parición.</item>
     </plurals>
+    <string name="color_seleccionado">Seleccionado: %1$s</string>
+    <string name="color_restablecer">Restablecer</string>
 </resources>

@@ -80,4 +80,6 @@
         <item quantity="one">⚠️ Mise bas proche : %1$s (%2$s) est à environ %3$d jour de sa date probable de mise bas (%4$s). Préparez la zone de mise bas.</item>
         <item quantity="other">⚠️ Mise bas proche : %1$s (%2$s) est à environ %3$d jours de sa date probable de mise bas (%4$s). Préparez la zone de mise bas.</item>
     </plurals>
+    <string name="color_seleccionado">Sélectionné : %1$s</string>
+    <string name="color_restablecer">Réinitialiser</string>
 </resources>

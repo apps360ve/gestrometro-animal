@@ -17,10 +17,14 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Event
+import androidx.compose.material.icons.filled.MedicalServices
+import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.NotificationsOff
@@ -234,7 +238,7 @@ private fun TarjetaResultado(
     ) {
         Column(
             modifier = Modifier
-                .padding(20.dp)
+                .padding(14.dp)
                 .fillMaxWidth(),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -308,7 +312,7 @@ private fun TarjetaResultado(
             }
             Text(
                 textoRestante,
-                fontSize = 26.sp,
+                fontSize = 22.sp,
                 fontWeight = FontWeight.ExtraBold,
                 color = MaterialTheme.colorScheme.primary,
                 textAlign = TextAlign.Center
@@ -318,7 +322,7 @@ private fun TarjetaResultado(
                 progress = { resultado.progreso },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(12.dp),
+                    .height(8.dp),
                 color = MaterialTheme.colorScheme.primary,
                 trackColor = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.15f),
                 strokeCap = StrokeCap.Round
@@ -368,22 +372,22 @@ private fun ColumnaFecha(
             .fillMaxHeight()
             .clip(RoundedCornerShape(14.dp))
             .background(fondo)
-            .padding(horizontal = 6.dp, vertical = 12.dp),
+            .padding(horizontal = 4.dp, vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        Text(etiqueta, style = MaterialTheme.typography.labelLarge, color = texto, fontWeight = FontWeight.Bold)
-        Text(fecha.diaSemana(), style = MaterialTheme.typography.bodySmall, color = texto)
+        Text(etiqueta, style = MaterialTheme.typography.labelMedium, color = texto, fontWeight = FontWeight.Bold)
+        Text(fecha.diaSemana(), style = MaterialTheme.typography.labelSmall, color = texto)
         Text(
             fecha.dayOfMonth.toString(),
-            fontSize = if (destacada) 38.sp else 30.sp,
+            fontSize = if (destacada) 28.sp else 22.sp,
             fontWeight = FontWeight.ExtraBold,
             color = texto
         )
-        Text(fecha.mesAnio(), style = MaterialTheme.typography.bodyMedium, color = texto, textAlign = TextAlign.Center)
+        Text(fecha.mesAnio(), style = MaterialTheme.typography.bodySmall, color = texto, textAlign = TextAlign.Center)
         Text(
             textoDias(dias.toLong()),
-            style = MaterialTheme.typography.bodySmall,
+            style = MaterialTheme.typography.labelSmall,
             color = texto.copy(alpha = 0.8f),
             textAlign = TextAlign.Center
         )
@@ -392,19 +396,14 @@ private fun ColumnaFecha(
 
 @Composable
 private fun HitosSugeridos(perfil: PerfilGestacion, monta: LocalDate, resultado: Resultado, hoy: LocalDate) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+    val lista = Especies.hitosPara(perfil)
+    TarjetaPlegable(
+        titulo = stringResource(R.string.calc_cuidados_titulo),
+        icono = Icons.Filled.MedicalServices,
+        resumen = stringResource(R.string.calc_cuidados_subtitulo_corto, nombreEspecieUi(perfil.nombre).lowercase()),
+        insignia = lista.size.toString(),
+        abiertaInicial = false
     ) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(stringResource(R.string.calc_cuidados_titulo), style = MaterialTheme.typography.titleMedium)
-            Text(
-                stringResource(R.string.calc_cuidados_subtitulo, nombreEspecieUi(perfil.nombre).lowercase()),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
             Especies.hitosPara(perfil)
                 .map { it to it.fecha(monta, resultado.fechaPromedio) }
                 .sortedBy { it.second }
@@ -421,7 +420,12 @@ private fun HitosSugeridos(perfil: PerfilGestacion, monta: LocalDate, resultado:
                         fecha.corto()
                     )
                     Row(verticalAlignment = Alignment.Top) {
-                        Text(if (pasado) "🕒" else "🗓️", modifier = Modifier.padding(end = 8.dp))
+                        Icon(
+                            if (pasado) Icons.Filled.Schedule else Icons.Filled.Event,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.padding(end = 10.dp, top = 2.dp).size(18.dp)
+                        )
                         Column(Modifier.weight(1f)) {
                             Text(textoHito(hito.nombre), fontWeight = FontWeight.SemiBold)
                             Text(textoHito(hito.detalle), style = MaterialTheme.typography.bodyMedium)
@@ -433,7 +437,6 @@ private fun HitosSugeridos(perfil: PerfilGestacion, monta: LocalDate, resultado:
                         }
                     }
                 }
-        }
     }
 }
 

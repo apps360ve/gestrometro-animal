@@ -73,4 +73,5 @@
     <string name="form_guardar">Enregistrer</string>
     <string name="form_contraer_seccion">Réduire la section</string>
     <string name="form_expandir_seccion">Développer la section</string>
+    <string name="calc_cuidados_subtitulo_corto">Ce dont a besoin : %1$s, dès la saillie</string>
 </resources>
