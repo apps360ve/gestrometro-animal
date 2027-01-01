@@ -159,15 +159,6 @@ fun GestrometroRoot(vm: MainViewModel = viewModel()) {
                         onClick = { ir(Pantalla.DONAR) },
                         modifier = Modifier.padding(horizontal = 12.dp)
                     )
-                    NavigationDrawerItem(
-                        label = { Text(stringResource(R.string.menu_buscar_actualizacion)) },
-                        selected = false,
-                        onClick = {
-                            alcance.launch { drawerState.close() }
-                            actualizador.buscar(manual = true)
-                        },
-                        modifier = Modifier.padding(horizontal = 12.dp)
-                    )
                 }
             }
         }

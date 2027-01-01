@@ -17,6 +17,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -126,6 +128,8 @@ fun CalculadoraScreen(
         modifier = modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
+            .wrapContentWidth(Alignment.CenterHorizontally)
+            .widthIn(max = 640.dp)
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
@@ -266,7 +270,7 @@ private fun TarjetaResultado(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(IntrinsicSize.Max),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 ColumnaFecha(
@@ -365,6 +369,8 @@ private fun ColumnaFecha(
     destacada: Boolean,
     modifier: Modifier = Modifier
 ) {
+    // Escala con el ancho de pantalla: más chica en teléfonos pequeños, algo mayor en pantallas anchas.
+    val factor = (androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp / 360f).coerceIn(0.85f, 1.2f)
     val fondo = if (destacada) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface
     val texto = if (destacada) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
     Column(
@@ -372,15 +378,15 @@ private fun ColumnaFecha(
             .fillMaxHeight()
             .clip(RoundedCornerShape(14.dp))
             .background(fondo)
-            .padding(horizontal = 4.dp, vertical = 8.dp),
+            .padding(horizontal = 2.dp, vertical = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center
     ) {
-        Text(etiqueta, style = MaterialTheme.typography.labelMedium, color = texto, fontWeight = FontWeight.Bold)
+        Text(etiqueta, style = MaterialTheme.typography.labelMedium, color = texto, fontWeight = FontWeight.Bold, maxLines = 1)
         Text(fecha.diaSemana(), style = MaterialTheme.typography.labelSmall, color = texto)
         Text(
             fecha.dayOfMonth.toString(),
-            fontSize = if (destacada) 28.sp else 22.sp,
+            fontSize = (if (destacada) 28f else 22f).times(factor).sp,
             fontWeight = FontWeight.ExtraBold,
             color = texto
         )

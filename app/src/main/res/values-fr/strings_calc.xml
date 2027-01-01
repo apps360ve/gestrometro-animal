@@ -13,7 +13,7 @@
     <string name="calc_minima">Minimale</string>
     <string name="calc_exacta">Exacte</string>
     <string name="calc_maxima">Maximale</string>
-    <string name="calc_explicacion_fechas">Exacte : la date à laquelle elle devrait mettre bas selon la littérature (%1$d jours de gestation). Minimale et maximale : les extrêmes normaux de la plage (%2$d–%3$d jours).</string>
+    <string name="calc_explicacion_fechas">Exacte : date prévue (%1$d jours de gestation). Minimale et maximale : extrêmes normaux (%2$d–%3$d jours).</string>
     <string name="calc_faltan">Il reste %1$s</string>
     <string name="calc_hoy_es_parto">Aujourd\'hui est la date probable de mise bas !</string>
     <string name="calc_pasaron">%1$s de dépassement de la date moyenne</string>

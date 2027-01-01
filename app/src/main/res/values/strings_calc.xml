@@ -13,7 +13,7 @@
     <string name="calc_minima">Mínima</string>
     <string name="calc_exacta">Exacta</string>
     <string name="calc_maxima">Máxima</string>
-    <string name="calc_explicacion_fechas">Exacta: la fecha en que debería parir según la literatura (%1$d días de gestación). Mínima y máxima: los extremos normales del rango (%2$d–%3$d días).</string>
+    <string name="calc_explicacion_fechas">Exacta: fecha esperada (%1$d días de gestación). Mínima y máxima: extremos normales (%2$d–%3$d días).</string>
     <string name="calc_faltan">Faltan %1$s</string>
     <string name="calc_hoy_es_parto">¡Hoy es la fecha probable de parto!</string>
     <string name="calc_pasaron">Pasaron %1$s de la fecha promedio</string>

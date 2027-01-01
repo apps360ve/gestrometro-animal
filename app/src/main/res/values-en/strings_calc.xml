@@ -13,7 +13,7 @@
     <string name="calc_minima">Earliest</string>
     <string name="calc_exacta">Exact</string>
     <string name="calc_maxima">Latest</string>
-    <string name="calc_explicacion_fechas">Exact: the date she should give birth according to the literature (%1$d days of gestation). Earliest and latest: the normal ends of the range (%2$d–%3$d days).</string>
+    <string name="calc_explicacion_fechas">Exact: expected date (%1$d days of gestation). Earliest and latest: normal extremes (%2$d–%3$d days).</string>
     <string name="calc_faltan">%1$s to go</string>
     <string name="calc_hoy_es_parto">Today is the estimated due date!</string>
     <string name="calc_pasaron">%1$s past the average date</string>

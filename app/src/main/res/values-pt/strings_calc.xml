@@ -13,7 +13,7 @@
     <string name="calc_minima">Mínima</string>
     <string name="calc_exacta">Exata</string>
     <string name="calc_maxima">Máxima</string>
-    <string name="calc_explicacion_fechas">Exata: a data em que deveria parir segundo a literatura (%1$d dias de gestação). Mínima e máxima: os extremos normais da faixa (%2$d–%3$d dias).</string>
+    <string name="calc_explicacion_fechas">Exata: data esperada (%1$d dias de gestação). Mínima e máxima: extremos normais (%2$d–%3$d dias).</string>
     <string name="calc_faltan">Faltam %1$s</string>
     <string name="calc_hoy_es_parto">Hoje é a data provável do parto!</string>
     <string name="calc_pasaron">Passaram-se %1$s da data média</string>
