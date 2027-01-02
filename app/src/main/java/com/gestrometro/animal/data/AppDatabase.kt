@@ -7,12 +7,13 @@ import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
-@Database(entities = [Animal::class, ControlVet::class, CicloMonta::class], version = 3, exportSchema = false)
+@Database(entities = [Animal::class, ControlVet::class, CicloMonta::class, Parto::class], version = 4, exportSchema = false)
 abstract class AppDatabase : RoomDatabase() {
 
     abstract fun animalDao(): AnimalDao
     abstract fun controlVetDao(): ControlVetDao
     abstract fun cicloMontaDao(): CicloMontaDao
+    abstract fun partoDao(): PartoDao
 
     companion object {
         @Volatile
@@ -55,13 +56,39 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
+        /** v3 -> v4: raza y «servicio con» en los animales, y tabla de partos. */
+        private val MIGRACION_3_4 = object : Migration(3, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `animales` ADD COLUMN `raza` TEXT")
+                db.execSQL("ALTER TABLE `animales` ADD COLUMN `servicioCon` TEXT")
+                db.execSQL("ALTER TABLE `ciclos_monta` ADD COLUMN `servicioCon` TEXT")
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `partos` (" +
+                        "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                        "`animalId` INTEGER NOT NULL, " +
+                        "`fechaParto` INTEGER NOT NULL, " +
+                        "`machos` INTEGER NOT NULL, " +
+                        "`hembras` INTEGER NOT NULL, " +
+                        "`muertas` INTEGER NOT NULL, " +
+                        "`notas` TEXT, " +
+                        "`fechaMonta` INTEGER NOT NULL, " +
+                        "`tipoServicio` TEXT NOT NULL, " +
+                        "`servicioCon` TEXT, " +
+                        "`controlesHechos` INTEGER NOT NULL, " +
+                        "`controlesTotal` INTEGER NOT NULL, " +
+                        "FOREIGN KEY(`animalId`) REFERENCES `animales`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE)"
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_partos_animalId` ON `partos` (`animalId`)")
+            }
+        }
+
         fun get(context: Context): AppDatabase =
             instancia ?: synchronized(this) {
                 instancia ?: Room.databaseBuilder(
                     context.applicationContext,
                     AppDatabase::class.java,
                     "gestrometro.db"
-                ).addMigrations(MIGRACION_1_2, MIGRACION_2_3).build().also { instancia = it }
+                ).addMigrations(MIGRACION_1_2, MIGRACION_2_3, MIGRACION_3_4).build().also { instancia = it }
             }
     }
 }

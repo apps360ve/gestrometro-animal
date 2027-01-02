@@ -14,6 +14,7 @@ import com.gestrometro.animal.data.AppDatabase
 import com.gestrometro.animal.data.CicloMonta
 import com.gestrometro.animal.data.ControlVet
 import com.gestrometro.animal.data.Idioma
+import com.gestrometro.animal.data.Parto
 import com.gestrometro.animal.data.Preferencias
 import com.gestrometro.animal.domain.Especies
 import com.gestrometro.animal.domain.PerfilGestacion
@@ -69,7 +70,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     private val repo = AnimalRepository(
         AppDatabase.get(app).animalDao(),
         AppDatabase.get(app).controlVetDao(),
-        AppDatabase.get(app).cicloMontaDao()
+        AppDatabase.get(app).cicloMontaDao(), AppDatabase.get(app).partoDao()
     )
 
     val animales: StateFlow<List<Animal>> =
@@ -98,6 +99,37 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     val ciclos: StateFlow<List<CicloMonta>> =
         repo.ciclos.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
+    /** Partos registrados de todos los animales. */
+    val partos: StateFlow<List<Parto>> =
+        repo.partos.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    /** Registra el parto (crías machos, hembras y muertas) y pasa al animal a «parida». */
+    fun registrarParto(animal: Animal, fecha: LocalDate, machos: Int, hembras: Int, muertas: Int, notas: String?) {
+        viewModelScope.launch {
+            val dias = ChronoUnit.DAYS.between(animal.fechaMonta.aFecha(), animal.fechaProbableParto.aFecha()).toInt().coerceAtLeast(1)
+            val total = Especies.hitosDe(animal.especie, dias).size
+            val hechos = repo.controlesUnaVez().count { it.animalId == animal.id }
+            repo.guardarParto(
+                Parto(
+                    animalId = animal.id,
+                    fechaParto = fecha.aMillis(),
+                    machos = machos,
+                    hembras = hembras,
+                    muertas = muertas,
+                    notas = notas?.trim()?.ifBlank { null },
+                    fechaMonta = animal.fechaMonta,
+                    tipoServicio = animal.tipoServicio,
+                    servicioCon = animal.servicioCon,
+                    controlesHechos = hechos,
+                    controlesTotal = total
+                )
+            )
+            val nuevo = animal.copy(estadoGestacion = false, esperandoMonta = false)
+            repo.actualizar(nuevo)
+            AlarmScheduler.programar(getApplication(), nuevo) // cancela la alerta de parto
+        }
+    }
+
     /**
      * El animal repitió celo: se guarda el ciclo en el historial, se reinician sus controles y queda
      * «esperando monta» (sin gestación, sin alerta de parto) hasta que se registre el próximo servicio.
@@ -113,6 +145,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                     animalId = animal.id,
                     fechaMonta = animal.fechaMonta,
                     tipoServicio = animal.tipoServicio,
+                    servicioCon = animal.servicioCon,
                     fechaRepitioCelo = fecha.aMillis(),
                     controlesHechos = hechos,
                     controlesTotal = total
@@ -126,7 +159,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     /** Registra el nuevo servicio: calcula el nuevo parto probable y los cuidados empiezan de cero. */
-    fun registrarNuevaMonta(animal: Animal, fecha: LocalDate, tipoServicio: String) {
+    fun registrarNuevaMonta(animal: Animal, fecha: LocalDate, tipoServicio: String, servicioCon: String?) {
         viewModelScope.launch {
             // Especie del catálogo: su promedio; personalizada: la duración que ya tenía el animal.
             val duracion = Especies.porNombre(animal.especie)?.promedio
@@ -135,9 +168,11 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 fechaMonta = fecha.aMillis(),
                 fechaProbableParto = fecha.plusDays(duracion.toLong()).aMillis(),
                 tipoServicio = tipoServicio,
+                servicioCon = servicioCon?.trim()?.ifBlank { null },
                 estadoGestacion = true,
                 esperandoMonta = false
             )
+            repo.quitarControlesDe(animal.id)
             repo.actualizar(nuevo)
             AlarmScheduler.programar(getApplication(), nuevo, avisarSiYaPaso = true)
         }

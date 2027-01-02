@@ -1,3 +1,4 @@
-• Ficha por animal: toca un animal para ver sus cuidados, controles e historial de montas.
-• Nuevo botón "Repitió celo": el animal queda esperando nueva monta y podrás registrar el siguiente servicio.
-• Texto de referencia justificado y ajuste en los datos de la cuenta de USA.
+• Lista de animales corregida: filtros deslizables con contador y secciones por estado.
+• Registro de parto: crías machos, hembras y muertas, con historial y total acumulado por animal.
+• Nuevos datos opcionales: raza y "monta o inseminación con".
+• Ficha técnica imprimible (tamaño carta, justificada) o en PDF, con espacio para firmas.

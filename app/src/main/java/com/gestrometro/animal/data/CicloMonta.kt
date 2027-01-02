@@ -26,6 +26,7 @@ data class CicloMonta(
     val animalId: Long,
     val fechaMonta: Long,
     val tipoServicio: String,
+    val servicioCon: String? = null,
     val fechaRepitioCelo: Long,
     val controlesHechos: Int,
     val controlesTotal: Int

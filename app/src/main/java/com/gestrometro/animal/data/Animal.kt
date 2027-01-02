@@ -24,6 +24,10 @@ data class Animal(
     val estadoGestacion: Boolean = true,
     /** true = repitió celo: sin gestación, esperando el próximo servicio (monta o inseminación). */
     val esperandoMonta: Boolean = false,
+    /** Raza del animal (opcional), p. ej. Carora. */
+    val raza: String? = null,
+    /** Con quién se hizo la monta o inseminación (opcional): raza, macho o código de semen. */
+    val servicioCon: String? = null,
     val recordatorioActivo: Boolean = true,
     val diasAnticipacionRecordatorio: Int = 5,
     val fechaRegistro: Long = 0

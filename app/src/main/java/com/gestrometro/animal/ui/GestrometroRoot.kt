@@ -19,6 +19,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material.icons.filled.Print
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -90,6 +94,8 @@ fun GestrometroRoot(vm: MainViewModel = viewModel()) {
     val estadisticas by vm.estadisticas.collectAsStateWithLifecycle()
     var animalAbiertoId by rememberSaveable { mutableStateOf<Long?>(null) }
     val ciclos by vm.ciclos.collectAsStateWithLifecycle()
+    val partos by vm.partos.collectAsStateWithLifecycle()
+    var dialogoImprimir by rememberSaveable { mutableStateOf(false) }
     var filtroLista by rememberSaveable { mutableStateOf(FiltroAnimales.TODOS) }
     val colorTema by vm.colorTema.collectAsStateWithLifecycle()
     val modoTema by vm.modoTema.collectAsStateWithLifecycle()
@@ -124,6 +130,39 @@ fun GestrometroRoot(vm: MainViewModel = viewModel()) {
     fun ir(destino: Pantalla) {
         pantalla = destino
         alcance.launch { drawerState.close() }
+    }
+
+    if (dialogoImprimir) {
+        val animalImp = animales.firstOrNull { it.id == animalAbiertoId }
+        if (animalImp == null) dialogoImprimir = false else {
+            val especieUi = nombreEspecieUi(animalImp.especie)
+            var opc by remember { mutableStateOf(OpcionesFicha()) }
+            AlertDialog(
+                onDismissRequest = { dialogoImprimir = false },
+                title = { Text(stringResource(R.string.pr_dlg_titulo, animalImp.titulo)) },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(stringResource(R.string.pr_dlg_texto), style = MaterialTheme.typography.bodyMedium)
+                        Text(stringResource(R.string.pr_dlg_incluir), style = MaterialTheme.typography.labelLarge)
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            FilterChip(selected = opc.controles, onClick = { opc = opc.copy(controles = !opc.controles) }, label = { Text(stringResource(R.string.ficha_cuidados), maxLines = 1) })
+                            FilterChip(selected = opc.montas, onClick = { opc = opc.copy(montas = !opc.montas) }, label = { Text(stringResource(R.string.pr_sec_montas), maxLines = 1) })
+                        }
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            FilterChip(selected = opc.partos, onClick = { opc = opc.copy(partos = !opc.partos) }, label = { Text(stringResource(R.string.ficha_partos), maxLines = 1) })
+                            FilterChip(selected = opc.notas, onClick = { opc = opc.copy(notas = !opc.notas) }, label = { Text(stringResource(R.string.pr_sec_obs), maxLines = 1) })
+                        }
+                    }
+                },
+                confirmButton = {
+                    TextButton(onClick = {
+                        dialogoImprimir = false
+                        FichaImpresion.imprimir(contextoApp, animalImp, especieUi, controles, ciclos, partos, opc)
+                    }) { Text(stringResource(R.string.pr_dlg_boton)) }
+                },
+                dismissButton = { TextButton(onClick = { dialogoImprimir = false }) { Text(stringResource(R.string.animales_cancelar)) } }
+            )
+        }
     }
 
     if (BuildConfig.ACTUALIZADOR) DialogoActualizacion(actualizador)
@@ -196,6 +235,13 @@ fun GestrometroRoot(vm: MainViewModel = viewModel()) {
                             }
                         }
                     },
+                    actions = {
+                        if (pantalla == Pantalla.FICHA) {
+                            IconButton(onClick = { dialogoImprimir = true }) {
+                                Icon(Icons.Filled.Print, contentDescription = stringResource(R.string.pr_boton_cd))
+                            }
+                        }
+                    },
                     colors = TopAppBarDefaults.topAppBarColors(
                         containerColor = MaterialTheme.colorScheme.primary,
                         titleContentColor = MaterialTheme.colorScheme.onPrimary,
@@ -243,6 +289,8 @@ fun GestrometroRoot(vm: MainViewModel = viewModel()) {
                     onAlternarRecordatorio = vm::alternarRecordatorio,
                     onMarcarParida = vm::marcarParida,
                     onEliminar = vm::eliminar,
+                    partos = partos,
+                    onParto = vm::registrarParto,
                     onAbrir = { animal ->
                         animalAbiertoId = animal.id
                         pantalla = Pantalla.FICHA
@@ -263,10 +311,12 @@ fun GestrometroRoot(vm: MainViewModel = viewModel()) {
                             animal = abierto,
                             controles = controles,
                             ciclos = ciclos,
+                            partos = partos,
+                            onParto = { fecha, m, h, x, n -> vm.registrarParto(abierto, fecha, m, h, x, n) },
                             onMarcar = { clave, fecha -> vm.marcarControl(abierto.id, clave, fecha) },
                             onQuitar = { clave -> vm.quitarControl(abierto.id, clave) },
                             onRepitioCelo = { fecha -> vm.repitioCelo(abierto, fecha) },
-                            onNuevaMonta = { fecha, tipo -> vm.registrarNuevaMonta(abierto, fecha, tipo) },
+                            onNuevaMonta = { fecha, tipo, con -> vm.registrarNuevaMonta(abierto, fecha, tipo, con) },
                             modifier = modificador
                         )
                     }

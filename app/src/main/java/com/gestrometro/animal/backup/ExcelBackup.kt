@@ -81,6 +81,8 @@ object ExcelBackup {
     private const val H_DIAS = "Días de anticipación"
     private const val H_REGISTRO = "Fecha de registro"
     private const val H_FOTO = "Tiene foto"
+    private const val H_RAZA = "Raza"
+    private const val H_CON = "Monta o inseminación con"
 
     private const val C_ARETE = "Arete / Identificador"
     private const val C_ESPECIE = "Especie"
@@ -91,9 +93,9 @@ object ExcelBackup {
 
     private val ENCABEZADOS = listOf(
         H_ID, H_ARETE, H_NOMBRE, H_ESPECIE, H_MONTA, H_PARTO, H_SERVICIO, H_CORRAL, H_PESO, H_CC,
-        H_NOTAS, H_ETIQUETAS, H_COMPLICACIONES, H_ESTADO, H_RECORDATORIO, H_DIAS, H_REGISTRO, H_FOTO
+        H_NOTAS, H_ETIQUETAS, H_COMPLICACIONES, H_ESTADO, H_RECORDATORIO, H_DIAS, H_REGISTRO, H_FOTO, H_RAZA, H_CON
     )
-    private val ANCHOS_ANIMALES = listOf(6, 22, 18, 16, 16, 20, 24, 14, 10, 14, 36, 22, 30, 14, 14, 14, 16, 10)
+    private val ANCHOS_ANIMALES = listOf(6, 22, 18, 16, 16, 20, 24, 14, 10, 14, 36, 22, 30, 14, 14, 14, 16, 10, 18, 24)
 
     // ---------------------------------------------------------------------------------------------
     // EXPORTAR
@@ -178,7 +180,9 @@ object ExcelBackup {
         if (a.recordatorioActivo) "Sí" else "No",
         a.diasAnticipacionRecordatorio,
         a.fechaRegistro.takeIf { it > 0 }?.aFecha()?.toString(),
-        if (a.fotoUri != null) "Sí" else "No"
+        if (a.fotoUri != null) "Sí" else "No",
+        a.raza,
+        a.servicioCon
     )
 
     private fun escribirHoja(
@@ -362,6 +366,8 @@ object ExcelBackup {
                     complicaciones = c(H_COMPLICACIONES).ifBlank { null },
                     estadoGestacion = !estado.startsWith("parid") && !estado.startsWith("esper"),
                     esperandoMonta = estado.startsWith("esper"),
+                    raza = c(H_RAZA).ifBlank { null },
+                    servicioCon = c(H_CON).ifBlank { null },
                     recordatorioActivo = c(H_RECORDATORIO).lowercase().let { it.isBlank() || it in SI },
                     diasAnticipacionRecordatorio = c(H_DIAS).toDoubleOrNull()?.toInt()?.coerceIn(1, 60) ?: 5,
                     fechaRegistro = (parsearFecha(c(H_REGISTRO)) ?: LocalDate.now()).aMillis()

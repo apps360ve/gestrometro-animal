@@ -83,6 +83,8 @@ fun FormularioScreen(
     var arete by rememberSaveable(k) { mutableStateOf(editar?.areteIdNombre ?: "") }
     var nombre by rememberSaveable(k) { mutableStateOf(editar?.nombre ?: "") }
     var tipoServicio by rememberSaveable(k) { mutableStateOf(editar?.tipoServicio ?: Animal.TIPO_NO_ESPECIFICADO) }
+    var raza by rememberSaveable(k) { mutableStateOf(editar?.raza ?: "") }
+    var servicioCon by rememberSaveable(k) { mutableStateOf(editar?.servicioCon ?: "") }
     var corral by rememberSaveable(k) { mutableStateOf(editar?.corralNumero ?: "") }
     var peso by rememberSaveable(k) { mutableStateOf(editar?.peso?.toString() ?: "") }
     var condicion by rememberSaveable(k) { mutableStateOf(editar?.condicionCorporal) }
@@ -190,6 +192,14 @@ fun FormularioScreen(
 
             EspecieSelector(calc, onCambioCalc)
 
+            OutlinedTextField(
+                value = raza,
+                onValueChange = { raza = it },
+                label = { Text(stringResource(R.string.form_raza)) },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth()
+            )
+
             Desplegable(
                 etiqueta = stringResource(R.string.form_tipo_servicio),
                 opciones = Animal.TIPOS_SERVICIO,
@@ -203,6 +213,15 @@ fun FormularioScreen(
                         else -> valor
                     }
                 }
+            )
+
+            OutlinedTextField(
+                value = servicioCon,
+                onValueChange = { servicioCon = it },
+                label = { Text(stringResource(R.string.form_servicio_con)) },
+                supportingText = { Text(stringResource(R.string.form_servicio_con_ayuda)) },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth()
             )
 
             Text(stringResource(R.string.form_fecha_monta), style = MaterialTheme.typography.labelLarge)
@@ -328,6 +347,8 @@ fun FormularioScreen(
                         fechaMonta = calc.monta.aMillis(),
                         fechaProbableParto = resultado.fechaPromedio.aMillis(),
                         tipoServicio = tipoServicio,
+                        raza = raza.trim().ifBlank { null },
+                        servicioCon = servicioCon.trim().ifBlank { null },
                         corralNumero = corral.trim().ifBlank { null },
                         peso = peso.replace(',', '.').toDoubleOrNull(),
                         condicionCorporal = condicion,

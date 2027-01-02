@@ -5,7 +5,8 @@ import kotlinx.coroutines.flow.Flow
 class AnimalRepository(
     private val dao: AnimalDao,
     private val controlDao: ControlVetDao,
-    private val cicloDao: CicloMontaDao
+    private val cicloDao: CicloMontaDao,
+    private val partoDao: PartoDao
 ) {
 
     val animales: Flow<List<Animal>> = dao.observarTodos()
@@ -30,4 +31,7 @@ class AnimalRepository(
 
     val ciclos: Flow<List<CicloMonta>> = cicloDao.observarTodos()
     suspend fun guardarCiclo(ciclo: CicloMonta) = cicloDao.insertar(ciclo)
+
+    val partos: Flow<List<Parto>> = partoDao.observarTodos()
+    suspend fun guardarParto(parto: Parto) = partoDao.insertar(parto)
 }

@@ -50,6 +50,9 @@ import coil.compose.AsyncImage
 import com.gestrometro.animal.R
 import com.gestrometro.animal.data.Animal
 import com.gestrometro.animal.data.CicloMonta
+import com.gestrometro.animal.data.Parto
+import androidx.compose.material.icons.filled.ChildCare
+import androidx.compose.material3.OutlinedTextField
 import com.gestrometro.animal.data.ControlVet
 import com.gestrometro.animal.domain.Especies
 import com.gestrometro.animal.domain.aFecha
@@ -66,15 +69,18 @@ fun FichaAnimalScreen(
     animal: Animal,
     controles: List<ControlVet>,
     ciclos: List<CicloMonta>,
+    partos: List<Parto>,
+    onParto: (LocalDate, Int, Int, Int, String?) -> Unit,
     onMarcar: (clave: String, fecha: LocalDate) -> Unit,
     onQuitar: (clave: String) -> Unit,
     onRepitioCelo: (LocalDate) -> Unit,
-    onNuevaMonta: (LocalDate, String) -> Unit,
+    onNuevaMonta: (LocalDate, String, String?) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val hoy = remember { LocalDate.now() }
     var dialogoCelo by remember { mutableStateOf(false) }
     var dialogoMonta by remember { mutableStateOf(false) }
+    var dialogoParto by remember { mutableStateOf(false) }
     var porMarcar by remember { mutableStateOf<String?>(null) }
 
     val monta = animal.fechaMonta.aFecha()
@@ -83,6 +89,7 @@ fun FichaAnimalScreen(
     val hitos = remember(animal.especie, promedio) { Especies.hitosDe(animal.especie, promedio) }
     val hechos = controles.filter { it.animalId == animal.id }.associate { it.clave to it.fechaRealizada.aFecha() }
     val propios = ciclos.filter { it.animalId == animal.id }.sortedByDescending { it.fechaMonta }
+    val propiosPartos = partos.filter { it.animalId == animal.id }.sortedByDescending { it.fechaParto }
     val restantes = ChronoUnit.DAYS.between(hoy, parto)
     val diaActual = ChronoUnit.DAYS.between(monta, hoy).toInt().coerceIn(0, promedio)
 
@@ -133,6 +140,7 @@ fun FichaAnimalScreen(
                                 (animal.corralNumero?.let { " · " + stringResource(R.string.animales_corral, it) } ?: ""),
                             style = MaterialTheme.typography.bodyMedium
                         )
+                        animal.raza?.let { Text(stringResource(R.string.animales_raza, it), style = MaterialTheme.typography.bodySmall) }
                         if (animal.estadoGestacion) {
                             Text(
                                 when {
@@ -168,6 +176,11 @@ fun FichaAnimalScreen(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
+                    Button(onClick = { dialogoParto = true }, modifier = Modifier.fillMaxWidth()) {
+                        Icon(Icons.Filled.ChildCare, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text(stringResource(R.string.ficha_registrar_parto))
+                    }
                     OutlinedButton(onClick = { dialogoCelo = true }, modifier = Modifier.fillMaxWidth()) {
                         Icon(Icons.Filled.Replay, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
@@ -199,6 +212,67 @@ fun FichaAnimalScreen(
                         Icon(Icons.Filled.Event, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(8.dp))
                         Text(stringResource(R.string.ficha_registrar_monta))
+                    }
+                } else {
+                    Button(onClick = { dialogoMonta = true }, modifier = Modifier.fillMaxWidth()) {
+                        Icon(Icons.Filled.Event, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text(stringResource(R.string.ficha_registrar_monta))
+                    }
+                }
+            }
+        }
+
+        // ---------- Historial de partos ----------
+        TarjetaPlegable(
+            titulo = stringResource(R.string.ficha_partos),
+            icono = Icons.Filled.ChildCare,
+            insignia = propiosPartos.size.toString(),
+            abiertaInicial = propiosPartos.isNotEmpty()
+        ) {
+            if (propiosPartos.isEmpty()) {
+                Text(
+                    stringResource(R.string.ficha_partos_vacio),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            } else {
+                Text(stringResource(R.string.ficha_partos_acumulado), style = MaterialTheme.typography.labelLarge)
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    listOf(
+                        R.string.ficha_cifra_crias to propiosPartos.sumOf { it.total },
+                        R.string.ficha_cifra_machos to propiosPartos.sumOf { it.machos },
+                        R.string.ficha_cifra_hembras to propiosPartos.sumOf { it.hembras },
+                        R.string.ficha_cifra_muertas to propiosPartos.sumOf { it.muertas }
+                    ).forEach { (etiqueta, n) ->
+                        Column(
+                            Modifier
+                                .weight(1f)
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(MaterialTheme.colorScheme.surfaceVariant)
+                                .padding(vertical = 8.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            Text(n.toString(), fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleLarge)
+                            Text(stringResource(etiqueta), style = MaterialTheme.typography.labelSmall, maxLines = 1)
+                        }
+                    }
+                }
+                propiosPartos.forEach { p ->
+                    Column {
+                        Text(stringResource(R.string.ficha_parto_titulo, p.fechaParto.aFecha().corto()), fontWeight = FontWeight.SemiBold)
+                        Text(
+                            stringResource(R.string.ficha_parto_detalle, p.total, p.machos, p.hembras, p.muertas),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                        Text(
+                            stringResource(R.string.ficha_parto_monta, p.fechaMonta.aFecha().corto()) +
+                                (p.servicioCon?.let { " · $it" } ?: ""),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        p.notas?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                     }
                 }
             }
@@ -261,7 +335,7 @@ fun FichaAnimalScreen(
             }
             propios.forEach { c ->
                 Column {
-                    Text(stringResource(R.string.ficha_ciclo_titulo, c.fechaMonta.aFecha().corto()), fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.ficha_ciclo_titulo, c.fechaMonta.aFecha().corto()) + (c.servicioCon?.let { " · $it" } ?: ""), fontWeight = FontWeight.SemiBold)
                     Text(
                         stringResource(R.string.ficha_ciclo_detalle, c.fechaRepitioCelo.aFecha().corto(), c.controlesHechos, c.controlesTotal),
                         style = MaterialTheme.typography.bodySmall,
@@ -292,9 +366,18 @@ fun FichaAnimalScreen(
         )
     }
 
+    if (dialogoParto) {
+        DialogoParto(
+            titulo = animal.titulo,
+            onGuardar = { f, m, h, x, n -> onParto(f, m, h, x, n); dialogoParto = false },
+            onCerrar = { dialogoParto = false }
+        )
+    }
+
     if (dialogoMonta) {
         var fecha by remember { mutableStateOf(hoy) }
         var tipo by remember { mutableStateOf(Animal.TIPO_MONTA) }
+        var con by remember { mutableStateOf("") }
         AlertDialog(
             onDismissRequest = { dialogoMonta = false },
             title = { Text(stringResource(R.string.ficha_dlg_monta_titulo)) },
@@ -314,12 +397,19 @@ fun FichaAnimalScreen(
                             label = { Text(stringResource(R.string.animales_servicio_inseminacion), maxLines = 1) }
                         )
                     }
+                    OutlinedTextField(
+                        value = con,
+                        onValueChange = { con = it },
+                        label = { Text(stringResource(R.string.form_servicio_con)) },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
                     Text(stringResource(R.string.ficha_fecha_servicio), style = MaterialTheme.typography.labelLarge)
                     SelectorFecha(fecha = fecha, hoy = hoy, onFecha = { fecha = it })
                 }
             },
             confirmButton = {
-                TextButton(onClick = { onNuevaMonta(fecha, tipo); dialogoMonta = false }) { Text(stringResource(R.string.ficha_registrar)) }
+                TextButton(onClick = { onNuevaMonta(fecha, tipo, con); dialogoMonta = false }) { Text(stringResource(R.string.ficha_registrar)) }
             },
             dismissButton = { TextButton(onClick = { dialogoMonta = false }) { Text(stringResource(R.string.animales_cancelar)) } }
         )

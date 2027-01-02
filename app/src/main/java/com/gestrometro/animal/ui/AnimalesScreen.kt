@@ -5,6 +5,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -45,6 +47,7 @@ import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.gestrometro.animal.R
 import com.gestrometro.animal.data.Animal
+import com.gestrometro.animal.data.Parto
 import com.gestrometro.animal.domain.Especies
 import com.gestrometro.animal.domain.aFecha
 import com.gestrometro.animal.domain.corto
@@ -55,12 +58,21 @@ enum class FiltroAnimales(@StringRes val textoRes: Int) {
     TODOS(R.string.animales_filtro_todos),
     GESTANDO(R.string.animales_filtro_gestando),
     PARIDAS(R.string.animales_filtro_paridas),
-    ESPERANDO(R.string.animales_filtro_esperando)
+    ESPERANDO(R.string.animales_filtro_esperando);
+
+    fun admite(a: Animal): Boolean = when (this) {
+        TODOS -> true
+        GESTANDO -> a.estadoGestacion
+        PARIDAS -> !a.estadoGestacion && !a.esperandoMonta
+        ESPERANDO -> a.esperandoMonta
+    }
 }
 
 @Composable
 fun AnimalesScreen(
     animales: List<Animal>,
+    partos: List<Parto>,
+    onParto: (Animal, LocalDate, Int, Int, Int, String?) -> Unit,
     filtro: FiltroAnimales,
     onFiltro: (FiltroAnimales) -> Unit,
     onAlternarRecordatorio: (Animal) -> Unit,
@@ -72,17 +84,12 @@ fun AnimalesScreen(
 ) {
     var busqueda by rememberSaveable { mutableStateOf("") }
     var porEliminar by remember { mutableStateOf<Animal?>(null) }
+    var porParir by remember { mutableStateOf<Animal?>(null) }
 
     val visibles = animales.filter { a ->
         val coincide = busqueda.isBlank() || listOfNotNull(a.areteIdNombre, a.nombre, a.especie, a.corralNumero, a.etiquetas)
             .any { it.contains(busqueda.trim(), ignoreCase = true) }
-        val estado = when (filtro) {
-            FiltroAnimales.TODOS -> true
-            FiltroAnimales.GESTANDO -> a.estadoGestacion
-            FiltroAnimales.PARIDAS -> !a.estadoGestacion && !a.esperandoMonta
-            FiltroAnimales.ESPERANDO -> a.esperandoMonta
-        }
-        coincide && estado
+        coincide && filtro.admite(a)
     }
 
     Column(modifier.fillMaxSize()) {
@@ -97,11 +104,18 @@ fun AnimalesScreen(
                 .padding(start = 16.dp, end = 16.dp, top = 16.dp)
         )
         Row(
-            Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+            Modifier
+                .horizontalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp, vertical = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             FiltroAnimales.entries.forEach { f ->
-                FilterChip(selected = filtro == f, onClick = { onFiltro(f) }, label = { Text(stringResource(f.textoRes)) })
+                val cuantos = animales.count { f.admite(it) }
+                FilterChip(
+                    selected = filtro == f,
+                    onClick = { onFiltro(f) },
+                    label = { Text(stringResource(f.textoRes) + " · " + cuantos, maxLines = 1, softWrap = false) }
+                )
             }
         }
 
@@ -124,18 +138,47 @@ fun AnimalesScreen(
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                items(visibles, key = { it.id }) { animal ->
-                    TarjetaAnimal(
-                        animal = animal,
-                        onAlternarRecordatorio = { onAlternarRecordatorio(animal) },
-                        onMarcarParida = { onMarcarParida(animal, animal.estadoGestacion) },
-                        onAbrir = { onAbrir(animal) },
-                        onEditar = { onEditar(animal) },
-                        onEliminar = { porEliminar = animal }
-                    )
+                val grupos = if (filtro == FiltroAnimales.TODOS) {
+                    listOf(FiltroAnimales.GESTANDO, FiltroAnimales.PARIDAS, FiltroAnimales.ESPERANDO)
+                        .map { g -> g to visibles.filter { g.admite(it) } }
+                        .filter { it.second.isNotEmpty() }
+                } else listOf(filtro to visibles)
+                grupos.forEach { (grupo, lista) ->
+                    if (filtro == FiltroAnimales.TODOS) {
+                        item(key = "h-${grupo.name}") {
+                            Text(
+                                (stringResource(grupo.textoRes) + " · " + lista.size).uppercase(),
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(start = 2.dp, top = 4.dp)
+                            )
+                        }
+                    }
+                    items(lista, key = { it.id }) { animal ->
+                        TarjetaAnimal(
+                            animal = animal,
+                            ultimoParto = partos.firstOrNull { it.animalId == animal.id },
+                            onAlternarRecordatorio = { onAlternarRecordatorio(animal) },
+                            onMarcarParida = {
+                                if (animal.estadoGestacion) porParir = animal else onMarcarParida(animal, false)
+                            },
+                            onAbrir = { onAbrir(animal) },
+                            onEditar = { onEditar(animal) },
+                            onEliminar = { porEliminar = animal }
+                        )
+                    }
                 }
             }
         }
+    }
+
+    porParir?.let { animal ->
+        DialogoParto(
+            titulo = animal.titulo,
+            onGuardar = { f, m, h, x, n -> onParto(animal, f, m, h, x, n); porParir = null },
+            onCerrar = { porParir = null }
+        )
     }
 
     porEliminar?.let { animal ->
@@ -154,6 +197,7 @@ fun AnimalesScreen(
 @Composable
 private fun TarjetaAnimal(
     animal: Animal,
+    ultimoParto: Parto?,
     onAlternarRecordatorio: () -> Unit,
     onMarcarParida: () -> Unit,
     onAbrir: () -> Unit,
@@ -221,7 +265,15 @@ private fun TarjetaAnimal(
                             fontWeight = FontWeight.SemiBold
                         )
                     } else {
-                        Text(stringResource(R.string.animales_parida_fue, parto.corto()), style = MaterialTheme.typography.bodySmall)
+                        Text(
+                            if (ultimoParto != null) stringResource(
+                                R.string.animales_parida_resumen, ultimoParto.fechaParto.aFecha().corto(),
+                                ultimoParto.total, ultimoParto.machos, ultimoParto.hembras, ultimoParto.muertas
+                            ) else stringResource(R.string.animales_parida_fue, parto.corto()),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.secondary,
+                            fontWeight = FontWeight.SemiBold
+                        )
                     }
                 }
                 if (animal.estadoGestacion) {
@@ -244,7 +296,9 @@ private fun TarjetaAnimal(
                 else -> animal.tipoServicio
             }
             val detalles = listOfNotNull(
-                servicioTexto.takeIf { animal.tipoServicio != Animal.TIPO_NO_ESPECIFICADO },
+                animal.raza?.let { stringResource(R.string.animales_raza, it) },
+                servicioTexto.takeIf { animal.tipoServicio != Animal.TIPO_NO_ESPECIFICADO }
+                    ?.let { if (animal.servicioCon != null) "$it · ${animal.servicioCon}" else it },
                 animal.peso?.let { stringResource(R.string.animales_peso, it.toString()) },
                 animal.condicionCorporal?.let { stringResource(R.string.animales_condicion, it) },
                 animal.etiquetas?.let { stringResource(R.string.animales_etiquetas, it) }
@@ -256,7 +310,7 @@ private fun TarjetaAnimal(
             animal.complicaciones?.let { Text(stringResource(R.string.animales_complicaciones, it), style = MaterialTheme.typography.bodySmall) }
 
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
-                if (animal.esperandoMonta) {
+                if (animal.esperandoMonta || (!animal.estadoGestacion)) {
                     TextButton(onClick = onAbrir) { Text(stringResource(R.string.ficha_registrar_monta)) }
                 } else {
                     TextButton(onClick = onMarcarParida) {
