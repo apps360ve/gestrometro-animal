@@ -71,7 +71,7 @@ jobs:
           VN=$(grep -oP 'versionName = "\K[^"]+' app/build.gradle.kts | head -1)
           SHA=$(sha256sum "$APK" | cut -d' ' -f1)
           API="https://alvuiwvbqmnjevvhxyte.supabase.co/storage/v1"
-          NAME="gestrometro-animal-${VC}.apk"
+          NAME="gestrometro-animal-${VN}.apk"
           # 1) primero el APK
           curl -fsS -X POST "$API/object/actualizaciones/$NAME" \
             -H "Authorization: Bearer $SUPABASE_SERVICE_KEY" -H "apikey: $SUPABASE_SERVICE_KEY" \
