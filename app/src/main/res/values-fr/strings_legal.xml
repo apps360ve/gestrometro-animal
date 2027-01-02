@@ -63,7 +63,7 @@
     <string name="upd_error_titulo">Échec de la mise à jour</string>
     <string name="upd_reintentar">Réessayer</string>
     <string name="upd_cerrar">Fermer</string>
-    <string name="upd_version_instalada">Version installée : %1$s (%2$d)</string>
+    <string name="upd_version_instalada">Version installée : %1$s</string>
     <string name="upd_buscar">Rechercher une mise à jour</string>
     <string name="upd_buscar_al_abrir">Rechercher à l\'ouverture de l\'application</string>
     <string name="upd_privacidad_nota">Seul un fichier public contenant le numéro de la dernière version est consulté. Aucune donnée vous concernant ni concernant vos animaux n\'est envoyée. Android vous demande toujours de confirmer l\'installation.</string>

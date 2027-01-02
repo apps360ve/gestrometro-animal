@@ -63,7 +63,7 @@
     <string name="upd_error_titulo">No se pudo actualizar</string>
     <string name="upd_reintentar">Reintentar</string>
     <string name="upd_cerrar">Cerrar</string>
-    <string name="upd_version_instalada">Versión instalada: %1$s (%2$d)</string>
+    <string name="upd_version_instalada">Versión instalada: %1$s</string>
     <string name="upd_buscar">Buscar actualización</string>
     <string name="upd_buscar_al_abrir">Buscar al abrir la app</string>
     <string name="upd_privacidad_nota">Solo se consulta un archivo público con el número de la última versión. No se envía ningún dato tuyo ni de tus animales. Android siempre te pide confirmar la instalación.</string>
