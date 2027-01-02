@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="legal_privacidad_titulo">Privacy policy</string>
-    <string name="legal_privacidad_texto">See how Gestrómetro Animal handles your information. We do not collect or share your data.</string>
-    <string name="legal_privacidad_abrir">Open privacy policy</string>
+    <string name="legal_privacidad_texto">See what data Gestrómetro Animal handles, why and how to control it, plus the terms of use.</string>
+    <string name="legal_privacidad_abrir">Open policy and terms</string>
     <string name="legal_almacenamiento_titulo">Local storage (offline)</string>
-    <string name="legal_almacenamiento_texto">All your records (species, mating dates, ear tags, names, notes, weights, pens, photos and reminders) are stored only in your phone\'s internal database (Room/SQLite). The app works without internet and does not send your information to servers, third parties, advertisers or analytics platforms. If you export an Excel backup, the file is saved wherever you choose and only you decide who to share it with. In the version downloaded outside Google Play, the app sends once a day an anonymous, irreversible fingerprint of your device (calculated in the app; your Android ID, IMEI or MAC never leave the phone), together with the version and language, only to count active installations. It includes none of your records or personal data.</string>
+    <string name="legal_almacenamiento_texto">Your records (animals, dates, notes, photos and reminders) are stored in your phone\'s internal storage; the developer does not receive them. Excel and PDF files are saved wherever you choose. The version downloaded outside Google Play connects to the internet to check for updates, count installations (you can turn this off in Settings) and, only if you decide, send comments. The Google Play version does not use the internet.</string>
     <string name="legal_borrar_titulo">Delete all my records</string>
     <string name="legal_borrar_texto">Removes all animals, their saved photos and their birth alerts from this phone. This action cannot be undone.</string>
     <string name="legal_borrar_boton">Delete all records</string>
@@ -82,4 +82,6 @@
     </plurals>
     <string name="color_seleccionado">Selected: %1$s</string>
     <string name="color_restablecer">Reset</string>
+    <string name="cfg_contar">Count this installation</string>
+    <string name="cfg_contar_detalle">Sends a pseudonymous identifier, the version and language once a day. You can turn it off.</string>
 </resources>

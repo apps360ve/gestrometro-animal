@@ -39,6 +39,7 @@ object Instalacion {
     fun registrarSiHaceFalta(contexto: Context) {
         if (!BuildConfig.ACTUALIZADOR) return
         val app = contexto.applicationContext
+        if (!Preferencias.contarInstalacion(app)) return
         val prefs = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val ahora = System.currentTimeMillis()
         if (ahora - prefs.getLong(CLAVE_ULTIMO, 0L) < UN_DIA) return

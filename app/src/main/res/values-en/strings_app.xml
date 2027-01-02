@@ -71,13 +71,13 @@
     <string name="don_l_cuenta">Account number</string>
     <string name="don_l_cedula">ID number</string>
     <string name="don_l_telefono">Phone</string>
-    <string name="com_info">Your opinion helps us improve. It is anonymous: we don\'t ask for your name and email is optional.</string>
+    <string name="com_info">Your opinion helps us improve. We don\'t ask for your name and email is optional.</string>
     <string name="com_sugerencia">Suggestion</string>
     <string name="com_problema">Problem</string>
     <string name="com_felicitacion">Compliment</string>
     <string name="com_adjuntar">Attach an image (optional)</string>
     <string name="com_quitar">Remove image</string>
-    <string name="com_nota_imagen">One image at most. It is also anonymous: avoid photos showing people or personal data.</string>
+    <string name="com_nota_imagen">One image at most. Avoid photos showing people or personal data.</string>
     <string name="com_hint">Write your comment here…</string>
     <string name="com_enviar">Send feedback</string>
     <string name="com_enviando">Sending…</string>

@@ -8,6 +8,7 @@ object Preferencias {
     private const val K_DIAS = "dias_anticipacion"
     private const val K_COLOR = "color_tema"
     private const val K_MODO = "modo_tema"
+    private const val K_CONTAR = "contar_instalacion"
     private const val K_BUSCAR_AUTO = "buscar_actualizaciones_auto"
     private const val K_VERSION_OMITIDA = "version_omitida"
     const val DIAS_POR_DEFECTO = 5
@@ -44,6 +45,14 @@ object Preferencias {
     }
 
     /** Buscar actualizaciones al abrir la app (solo versión «directo»). Activado por defecto. */
+    /** El usuario puede desactivar el conteo de instalaciones (Configuración → Acerca de / Legal). */
+    fun contarInstalacion(context: Context): Boolean =
+        context.getSharedPreferences(ARCHIVO, Context.MODE_PRIVATE).getBoolean(K_CONTAR, true)
+
+    fun guardarContarInstalacion(context: Context, activo: Boolean) {
+        context.getSharedPreferences(ARCHIVO, Context.MODE_PRIVATE).edit().putBoolean(K_CONTAR, activo).apply()
+    }
+
     fun buscarActualizacionesAuto(context: Context): Boolean =
         context.getSharedPreferences(ARCHIVO, Context.MODE_PRIVATE).getBoolean(K_BUSCAR_AUTO, true)
 

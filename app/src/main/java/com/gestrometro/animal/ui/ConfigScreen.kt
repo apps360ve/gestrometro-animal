@@ -53,6 +53,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.res.stringResource
 import com.gestrometro.animal.R
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material3.Switch
 import com.gestrometro.animal.data.Idioma
 import com.gestrometro.animal.data.Preferencias
 
@@ -186,6 +188,29 @@ fun ConfigScreen(
                 stringResource(R.string.cfg_legal_texto),
                 style = MaterialTheme.typography.bodyMedium
             )
+            if (BuildConfig.ACTUALIZADOR) {
+                var contar by remember { mutableStateOf(Preferencias.contarInstalacion(contexto)) }
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .toggleable(value = contar, role = Role.Switch) {
+                            contar = it
+                            Preferencias.guardarContarInstalacion(contexto, it)
+                        },
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text(stringResource(R.string.cfg_contar), fontWeight = FontWeight.SemiBold)
+                        Text(
+                            stringResource(R.string.cfg_contar_detalle),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    Switch(checked = contar, onCheckedChange = null)
+                }
+            }
             Button(onClick = onAbrirLegal, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.cfg_legal_abrir)) }
         }
     }

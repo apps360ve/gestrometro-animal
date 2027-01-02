@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="legal_privacidad_titulo">Política de privacidade</string>
-    <string name="legal_privacidad_texto">Veja como o Gestrómetro Animal gerencia suas informações. Não coletamos nem compartilhamos seus dados.</string>
-    <string name="legal_privacidad_abrir">Abrir política de privacidade</string>
+    <string name="legal_privacidad_texto">Veja quais dados o Gestrómetro Animal trata, para quê e como controlá-los, além dos termos de uso.</string>
+    <string name="legal_privacidad_abrir">Abrir política e termos</string>
     <string name="legal_almacenamiento_titulo">Armazenamento local (offline)</string>
-    <string name="legal_almacenamiento_texto">Todos os seus registros (espécies, datas de cobertura, brincos, nomes, anotações, pesos, currais, fotos e lembretes) são guardados apenas no banco de dados interno do seu celular (Room/SQLite). O aplicativo funciona sem internet e não envia suas informações a servidores, terceiros, anunciantes nem plataformas de análise. Se você exportar um backup em Excel, o arquivo é salvo onde você escolher e só você decide com quem compartilhá-lo. Na versão baixada fora do Google Play, o app envia uma vez por dia uma impressão anônima e irreversível do seu dispositivo (calculada no app; seu ID do Android, IMEI ou MAC nunca saem do telefone), junto com a versão e o idioma, apenas para contar as instalações ativas. Não inclui seus registros nem dados pessoais.</string>
+    <string name="legal_almacenamiento_texto">Seus registros (animais, datas, anotações, fotos e lembretes) são guardados no armazenamento interno do seu celular; o desenvolvedor não os recebe. Os arquivos Excel e PDF são salvos onde você escolher. A versão baixada fora do Google Play se conecta à internet para buscar atualizações, contar instalações (você pode desativar em Configurações) e, somente se você quiser, enviar comentários. A versão do Google Play não usa internet.</string>
     <string name="legal_borrar_titulo">Apagar todos os meus registros</string>
     <string name="legal_borrar_texto">Remove deste celular todos os animais, suas fotos salvas e seus alertas de parto. Esta ação não pode ser desfeita.</string>
     <string name="legal_borrar_boton">Apagar todos os registros</string>
@@ -82,4 +82,6 @@
     </plurals>
     <string name="color_seleccionado">Selecionado: %1$s</string>
     <string name="color_restablecer">Redefinir</string>
+    <string name="cfg_contar">Contar esta instalação</string>
+    <string name="cfg_contar_detalle">Envia uma vez por dia um identificador pseudônimo, a versão e o idioma. Você pode desativar.</string>
 </resources>

@@ -1,2 +1,1 @@
-• El botón "Registrar parto" muestra la madre y su cría según la especie.
-• Textos de "Acerca de / Legal" justificados.
+• Versión 1 de Gestrómetro Animal, con su Política de Privacidad y Términos de Uso (versión 1).

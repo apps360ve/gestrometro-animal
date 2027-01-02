@@ -71,13 +71,13 @@
     <string name="don_l_cuenta">Número de cuenta</string>
     <string name="don_l_cedula">Cédula</string>
     <string name="don_l_telefono">Teléfono</string>
-    <string name="com_info">Tu opinión nos ayuda a mejorar. Es anónima: no pedimos tu nombre y el correo es opcional.</string>
+    <string name="com_info">Tu opinión nos ayuda a mejorar. No pedimos tu nombre y el correo es opcional.</string>
     <string name="com_sugerencia">Sugerencia</string>
     <string name="com_problema">Problema</string>
     <string name="com_felicitacion">Felicitación</string>
     <string name="com_adjuntar">Adjuntar imagen (opcional)</string>
     <string name="com_quitar">Quitar imagen</string>
-    <string name="com_nota_imagen">Máximo 1 imagen. También es anónima: evita fotos donde se vean personas o datos personales.</string>
+    <string name="com_nota_imagen">Máximo 1 imagen. Evita fotos donde se vean personas o datos personales.</string>
     <string name="com_hint">Escribe aquí tu comentario…</string>
     <string name="com_enviar">Enviar comentario</string>
     <string name="com_enviando">Enviando…</string>

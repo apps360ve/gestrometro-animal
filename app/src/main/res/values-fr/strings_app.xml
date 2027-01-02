@@ -71,13 +71,13 @@
     <string name="don_l_cuenta">Numéro de compte</string>
     <string name="don_l_cedula">Pièce d\'identité (cédula)</string>
     <string name="don_l_telefono">Téléphone</string>
-    <string name="com_info">Votre avis nous aide à nous améliorer. Il est anonyme : nous ne demandons pas votre nom et l\'e-mail est facultatif.</string>
+    <string name="com_info">Votre avis nous aide à nous améliorer. Nous ne demandons pas votre nom et l\'e-mail est facultatif.</string>
     <string name="com_sugerencia">Suggestion</string>
     <string name="com_problema">Problème</string>
     <string name="com_felicitacion">Félicitations</string>
     <string name="com_adjuntar">Joindre une image (facultatif)</string>
     <string name="com_quitar">Retirer l\'image</string>
-    <string name="com_nota_imagen">Une seule image maximum. Elle est aussi anonyme : évitez les photos montrant des personnes ou des données personnelles.</string>
+    <string name="com_nota_imagen">Une seule image maximum. Évitez les photos montrant des personnes ou des données personnelles.</string>
     <string name="com_hint">Écrivez votre commentaire ici…</string>
     <string name="com_enviar">Envoyer l\'avis</string>
     <string name="com_enviando">Envoi en cours…</string>
