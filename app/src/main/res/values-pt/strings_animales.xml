@@ -116,11 +116,11 @@
     <string name="ficha_parto_titulo">Parto em %1$s</string>
     <string name="ficha_parto_detalle">%1$d crias: %2$d machos, %3$d fêmeas, %4$d mortas</string>
     <string name="ficha_parto_monta">Monta: %1$s</string>
-    <string name="pr_boton_cd">Imprimir ou salvar a ficha</string>
+    <string name="pr_boton_cd">Salvar a ficha em PDF</string>
     <string name="pr_dlg_titulo">Ficha técnica de %1$s</string>
-    <string name="pr_dlg_texto">Histórico médico em folha tamanho carta, pronto para imprimir ou salvar em PDF.</string>
+    <string name="pr_dlg_texto">Histórico médico em folha tamanho carta. Escolha onde salvar o PDF.</string>
     <string name="pr_dlg_incluir">Incluir na ficha</string>
-    <string name="pr_dlg_boton">Imprimir ou salvar PDF</string>
+    <string name="pr_dlg_boton">Salvar em PDF</string>
     <string name="pr_nombre_doc">Ficha %1$s</string>
     <string name="pr_subtitulo">Ficha técnica · Histórico médico</string>
     <string name="pr_emitida">Emitida em %1$s</string>
@@ -156,4 +156,5 @@
     <string name="pr_firma_resp">Responsável pelo animal</string>
     <string name="pr_pie">Gerado com Gestrómetro Animal · Os dados são referenciais e não substituem o critério do veterinário.</string>
     <string name="pr_error">Não foi possível preparar a ficha: %1$s</string>
+    <string name="pr_guardado">PDF salvo</string>
 </resources>

@@ -19,9 +19,14 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Menu
-import androidx.compose.material.icons.filled.Print
+import androidx.compose.material.icons.filled.PictureAsPdf
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -96,6 +101,10 @@ fun GestrometroRoot(vm: MainViewModel = viewModel()) {
     val ciclos by vm.ciclos.collectAsStateWithLifecycle()
     val partos by vm.partos.collectAsStateWithLifecycle()
     var dialogoImprimir by rememberSaveable { mutableStateOf(false) }
+    var pdfControles by rememberSaveable { mutableStateOf(true) }
+    var pdfMontas by rememberSaveable { mutableStateOf(true) }
+    var pdfPartos by rememberSaveable { mutableStateOf(true) }
+    var pdfNotas by rememberSaveable { mutableStateOf(true) }
     var filtroLista by rememberSaveable { mutableStateOf(FiltroAnimales.TODOS) }
     val colorTema by vm.colorTema.collectAsStateWithLifecycle()
     val modoTema by vm.modoTema.collectAsStateWithLifecycle()
@@ -132,32 +141,49 @@ fun GestrometroRoot(vm: MainViewModel = viewModel()) {
         alcance.launch { drawerState.close() }
     }
 
+    val especiePdf = animales.firstOrNull { it.id == animalAbiertoId }?.let { nombreEspecieUi(it.especie) }.orEmpty()
+    val guardarPdf = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/pdf")) { uri ->
+        val animalPdf = animales.firstOrNull { it.id == animalAbiertoId }
+        if (uri != null && animalPdf != null) {
+            val opciones = OpcionesFicha(pdfControles, pdfMontas, pdfPartos, pdfNotas)
+            val mensaje = try {
+                contextoApp.contentResolver.openOutputStream(uri, "wt").use { salida ->
+                    FichaPdf.escribir(
+                        contextoApp, requireNotNull(salida), animalPdf, especiePdf,
+                        controles, ciclos, partos, opciones
+                    )
+                }
+                contextoApp.getString(R.string.pr_guardado)
+            } catch (e: Throwable) {
+                contextoApp.getString(R.string.pr_error, e.javaClass.simpleName)
+            }
+            android.widget.Toast.makeText(contextoApp, mensaje, android.widget.Toast.LENGTH_LONG).show()
+        }
+    }
+
     if (dialogoImprimir) {
         val animalImp = animales.firstOrNull { it.id == animalAbiertoId }
         if (animalImp == null) dialogoImprimir = false else {
-            val especieUi = nombreEspecieUi(animalImp.especie)
-            var opc by remember { mutableStateOf(OpcionesFicha()) }
             AlertDialog(
                 onDismissRequest = { dialogoImprimir = false },
                 title = { Text(stringResource(R.string.pr_dlg_titulo, animalImp.titulo)) },
                 text = {
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Column(Modifier.verticalScroll(rememberScrollState())) {
                         Text(stringResource(R.string.pr_dlg_texto), style = MaterialTheme.typography.bodyMedium)
+                        Spacer(Modifier.height(8.dp))
                         Text(stringResource(R.string.pr_dlg_incluir), style = MaterialTheme.typography.labelLarge)
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            FilterChip(selected = opc.controles, onClick = { opc = opc.copy(controles = !opc.controles) }, label = { Text(stringResource(R.string.ficha_cuidados), maxLines = 1) })
-                            FilterChip(selected = opc.montas, onClick = { opc = opc.copy(montas = !opc.montas) }, label = { Text(stringResource(R.string.pr_sec_montas), maxLines = 1) })
-                        }
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            FilterChip(selected = opc.partos, onClick = { opc = opc.copy(partos = !opc.partos) }, label = { Text(stringResource(R.string.ficha_partos), maxLines = 1) })
-                            FilterChip(selected = opc.notas, onClick = { opc = opc.copy(notas = !opc.notas) }, label = { Text(stringResource(R.string.pr_sec_obs), maxLines = 1) })
-                        }
+                        OpcionPdf(stringResource(R.string.ficha_cuidados), pdfControles) { pdfControles = it }
+                        OpcionPdf(stringResource(R.string.pr_sec_montas), pdfMontas) { pdfMontas = it }
+                        OpcionPdf(stringResource(R.string.ficha_partos), pdfPartos) { pdfPartos = it }
+                        OpcionPdf(stringResource(R.string.pr_sec_obs), pdfNotas) { pdfNotas = it }
                     }
                 },
                 confirmButton = {
                     TextButton(onClick = {
                         dialogoImprimir = false
-                        FichaImpresion.imprimir(contextoApp, animalImp, especieUi, controles, ciclos, partos, opc)
+                        val nombre = contextoApp.getString(R.string.pr_nombre_doc, animalImp.titulo)
+                            .replace(Regex("[^\\p{L}\\p{N}]+"), " ").trim()
+                        guardarPdf.launch("$nombre.pdf")
                     }) { Text(stringResource(R.string.pr_dlg_boton)) }
                 },
                 dismissButton = { TextButton(onClick = { dialogoImprimir = false }) { Text(stringResource(R.string.animales_cancelar)) } }
@@ -238,7 +264,7 @@ fun GestrometroRoot(vm: MainViewModel = viewModel()) {
                     actions = {
                         if (pantalla == Pantalla.FICHA) {
                             IconButton(onClick = { dialogoImprimir = true }) {
-                                Icon(Icons.Filled.Print, contentDescription = stringResource(R.string.pr_boton_cd))
+                                Icon(Icons.Filled.PictureAsPdf, contentDescription = stringResource(R.string.pr_boton_cd))
                             }
                         }
                     },
@@ -404,5 +430,21 @@ private fun Estadistica(etiqueta: String, valor: Int, onClick: () -> Unit) {
             fontWeight = FontWeight.Bold
         )
         Text(etiqueta, color = MaterialTheme.colorScheme.onPrimary, style = MaterialTheme.typography.labelMedium)
+    }
+}
+
+/** Fila con casilla para elegir una sección del PDF. */
+@Composable
+private fun OpcionPdf(texto: String, marcada: Boolean, onCambio: (Boolean) -> Unit) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .toggleable(value = marcada, role = Role.Checkbox, onValueChange = onCambio)
+            .padding(vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Checkbox(checked = marcada, onCheckedChange = null)
+        Spacer(Modifier.size(12.dp))
+        Text(texto)
     }
 }

@@ -116,11 +116,11 @@
     <string name="ficha_parto_titulo">Mise bas le %1$s</string>
     <string name="ficha_parto_detalle">%1$d petits : %2$d mâles, %3$d femelles, %4$d mort-nés</string>
     <string name="ficha_parto_monta">Saillie : %1$s</string>
-    <string name="pr_boton_cd">Imprimer ou enregistrer la fiche</string>
+    <string name="pr_boton_cd">Enregistrer la fiche en PDF</string>
     <string name="pr_dlg_titulo">Fiche technique de %1$s</string>
-    <string name="pr_dlg_texto">Historique médical au format Letter, prêt à imprimer ou à enregistrer en PDF.</string>
+    <string name="pr_dlg_texto">Historique médical au format Letter. Choisissez où enregistrer le PDF.</string>
     <string name="pr_dlg_incluir">Inclure dans la fiche</string>
-    <string name="pr_dlg_boton">Imprimer ou enregistrer en PDF</string>
+    <string name="pr_dlg_boton">Enregistrer en PDF</string>
     <string name="pr_nombre_doc">Fiche %1$s</string>
     <string name="pr_subtitulo">Fiche technique · Historique médical</string>
     <string name="pr_emitida">Émise le %1$s</string>
@@ -156,4 +156,5 @@
     <string name="pr_firma_resp">Responsable de l\'animal</string>
     <string name="pr_pie">Généré avec Gestrómetro Animal · Les données sont indicatives et ne remplacent pas l\'avis du vétérinaire.</string>
     <string name="pr_error">Impossible de préparer la fiche : %1$s</string>
+    <string name="pr_guardado">PDF enregistré</string>
 </resources>

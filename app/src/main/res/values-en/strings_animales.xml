@@ -116,11 +116,11 @@
     <string name="ficha_parto_titulo">Birth on %1$s</string>
     <string name="ficha_parto_detalle">%1$d offspring: %2$d males, %3$d females, %4$d stillborn</string>
     <string name="ficha_parto_monta">Service: %1$s</string>
-    <string name="pr_boton_cd">Print or save the record</string>
+    <string name="pr_boton_cd">Save the record as PDF</string>
     <string name="pr_dlg_titulo">Health record of %1$s</string>
-    <string name="pr_dlg_texto">Medical history on a Letter-size sheet, ready to print or save as PDF.</string>
+    <string name="pr_dlg_texto">Medical history on a Letter-size sheet. Choose where to save the PDF.</string>
     <string name="pr_dlg_incluir">Include in the record</string>
-    <string name="pr_dlg_boton">Print or save PDF</string>
+    <string name="pr_dlg_boton">Save as PDF</string>
     <string name="pr_nombre_doc">Record %1$s</string>
     <string name="pr_subtitulo">Health record · Medical history</string>
     <string name="pr_emitida">Issued on %1$s</string>
@@ -156,4 +156,5 @@
     <string name="pr_firma_resp">Animal owner / keeper</string>
     <string name="pr_pie">Generated with Gestrómetro Animal · Data are for reference only and do not replace a veterinarian\'s judgment.</string>
     <string name="pr_error">Could not prepare the record: %1$s</string>
+    <string name="pr_guardado">PDF saved</string>
 </resources>

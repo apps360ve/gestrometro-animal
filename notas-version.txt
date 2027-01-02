@@ -1,3 +1,1 @@
-• Imprimir ficha: más robusto y con aviso si algo falla.
-• El campo de servicio ahora dice "Código de inseminación o raza".
-• El historial de partos muestra la imagen de la especie del animal.
+• Corregido: la ficha técnica ahora se guarda en PDF (tamaño carta) sin cerrar la app ni dar errores.
