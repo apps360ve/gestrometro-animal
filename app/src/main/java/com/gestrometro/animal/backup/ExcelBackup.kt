@@ -174,7 +174,7 @@ object ExcelBackup {
         a.notas,
         a.etiquetas,
         a.complicaciones,
-        if (a.estadoGestacion) "En gestación" else "Parida",
+        if (a.estadoGestacion) "En gestación" else if (a.esperandoMonta) "Esperando monta" else "Parida",
         if (a.recordatorioActivo) "Sí" else "No",
         a.diasAnticipacionRecordatorio,
         a.fechaRegistro.takeIf { it > 0 }?.aFecha()?.toString(),
@@ -360,7 +360,8 @@ object ExcelBackup {
                     notas = c(H_NOTAS).ifBlank { null },
                     etiquetas = c(H_ETIQUETAS).ifBlank { null },
                     complicaciones = c(H_COMPLICACIONES).ifBlank { null },
-                    estadoGestacion = !estado.startsWith("parid"),
+                    estadoGestacion = !estado.startsWith("parid") && !estado.startsWith("esper"),
+                    esperandoMonta = estado.startsWith("esper"),
                     recordatorioActivo = c(H_RECORDATORIO).lowercase().let { it.isBlank() || it in SI },
                     diasAnticipacionRecordatorio = c(H_DIAS).toDoubleOrNull()?.toInt()?.coerceIn(1, 60) ?: 5,
                     fechaRegistro = (parsearFecha(c(H_REGISTRO)) ?: LocalDate.now()).aMillis()

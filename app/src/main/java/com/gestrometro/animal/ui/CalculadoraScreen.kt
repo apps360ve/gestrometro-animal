@@ -190,7 +190,7 @@ fun CalculadoraScreen(
         Text(
             stringResource(R.string.calc_referencia_aviso),
             modifier = Modifier.fillMaxWidth(),
-            textAlign = TextAlign.Center,
+            textAlign = TextAlign.Justify,
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )

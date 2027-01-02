@@ -10,7 +10,7 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface AnimalDao {
 
-    @Query("SELECT * FROM animales ORDER BY estadoGestacion DESC, fechaProbableParto ASC")
+    @Query("SELECT * FROM animales ORDER BY estadoGestacion DESC, esperandoMonta DESC, fechaProbableParto ASC")
     fun observarTodos(): Flow<List<Animal>>
 
     @Query("SELECT COUNT(*) FROM animales")
@@ -19,7 +19,7 @@ interface AnimalDao {
     @Query("SELECT COUNT(*) FROM animales WHERE estadoGestacion = 1")
     fun contarEnGestacion(): Flow<Int>
 
-    @Query("SELECT COUNT(*) FROM animales WHERE estadoGestacion = 0")
+    @Query("SELECT COUNT(*) FROM animales WHERE estadoGestacion = 0 AND esperandoMonta = 0")
     fun contarParidas(): Flow<Int>
 
     @Query("SELECT * FROM animales WHERE id = :id")

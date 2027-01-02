@@ -19,6 +19,9 @@ interface ControlVetDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun guardar(control: ControlVet)
 
+    @Query("DELETE FROM controles_vet WHERE animalId = :animalId")
+    suspend fun quitarTodosDe(animalId: Long)
+
     @Query("DELETE FROM controles_vet WHERE animalId = :animalId AND clave = :clave")
     suspend fun quitar(animalId: Long, clave: String)
 }

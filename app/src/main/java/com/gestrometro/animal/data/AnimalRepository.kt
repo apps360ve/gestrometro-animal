@@ -2,7 +2,11 @@ package com.gestrometro.animal.data
 
 import kotlinx.coroutines.flow.Flow
 
-class AnimalRepository(private val dao: AnimalDao, private val controlDao: ControlVetDao) {
+class AnimalRepository(
+    private val dao: AnimalDao,
+    private val controlDao: ControlVetDao,
+    private val cicloDao: CicloMontaDao
+) {
 
     val animales: Flow<List<Animal>> = dao.observarTodos()
     val total: Flow<Int> = dao.contarTodos()
@@ -21,4 +25,9 @@ class AnimalRepository(private val dao: AnimalDao, private val controlDao: Contr
     suspend fun controlesUnaVez(): List<ControlVet> = controlDao.obtenerTodosUnaVez()
     suspend fun marcarControl(control: ControlVet) = controlDao.guardar(control)
     suspend fun quitarControl(animalId: Long, clave: String) = controlDao.quitar(animalId, clave)
+
+    suspend fun quitarControlesDe(animalId: Long) = controlDao.quitarTodosDe(animalId)
+
+    val ciclos: Flow<List<CicloMonta>> = cicloDao.observarTodos()
+    suspend fun guardarCiclo(ciclo: CicloMonta) = cicloDao.insertar(ciclo)
 }

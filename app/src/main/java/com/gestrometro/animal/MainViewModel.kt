@@ -11,6 +11,7 @@ import androidx.lifecycle.viewModelScope
 import com.gestrometro.animal.data.Animal
 import com.gestrometro.animal.data.AnimalRepository
 import com.gestrometro.animal.data.AppDatabase
+import com.gestrometro.animal.data.CicloMonta
 import com.gestrometro.animal.data.ControlVet
 import com.gestrometro.animal.data.Idioma
 import com.gestrometro.animal.data.Preferencias
@@ -67,7 +68,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     private val repo = AnimalRepository(
         AppDatabase.get(app).animalDao(),
-        AppDatabase.get(app).controlVetDao()
+        AppDatabase.get(app).controlVetDao(),
+        AppDatabase.get(app).cicloMontaDao()
     )
 
     val animales: StateFlow<List<Animal>> =
@@ -91,6 +93,56 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun quitarControl(animalId: Long, clave: String) {
         viewModelScope.launch { repo.quitarControl(animalId, clave) }
     }
+
+    /** Historial de montas anteriores (cada vez que un animal repitió celo). */
+    val ciclos: StateFlow<List<CicloMonta>> =
+        repo.ciclos.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    /**
+     * El animal repitió celo: se guarda el ciclo en el historial, se reinician sus controles y queda
+     * «esperando monta» (sin gestación, sin alerta de parto) hasta que se registre el próximo servicio.
+     */
+    fun repitioCelo(animal: Animal, fecha: LocalDate) {
+        viewModelScope.launch {
+            val monta = animal.fechaMonta.aFecha()
+            val dias = ChronoUnit.DAYS.between(monta, animal.fechaProbableParto.aFecha()).toInt().coerceAtLeast(1)
+            val total = Especies.hitosDe(animal.especie, dias).size
+            val hechos = repo.controlesUnaVez().count { it.animalId == animal.id }
+            repo.guardarCiclo(
+                CicloMonta(
+                    animalId = animal.id,
+                    fechaMonta = animal.fechaMonta,
+                    tipoServicio = animal.tipoServicio,
+                    fechaRepitioCelo = fecha.aMillis(),
+                    controlesHechos = hechos,
+                    controlesTotal = total
+                )
+            )
+            repo.quitarControlesDe(animal.id)
+            val nuevo = animal.copy(estadoGestacion = false, esperandoMonta = true)
+            repo.actualizar(nuevo)
+            AlarmScheduler.programar(getApplication(), nuevo) // cancela la alerta de parto
+        }
+    }
+
+    /** Registra el nuevo servicio: calcula el nuevo parto probable y los cuidados empiezan de cero. */
+    fun registrarNuevaMonta(animal: Animal, fecha: LocalDate, tipoServicio: String) {
+        viewModelScope.launch {
+            // Especie del catálogo: su promedio; personalizada: la duración que ya tenía el animal.
+            val duracion = Especies.porNombre(animal.especie)?.promedio
+                ?: ChronoUnit.DAYS.between(animal.fechaMonta.aFecha(), animal.fechaProbableParto.aFecha()).toInt().coerceAtLeast(1)
+            val nuevo = animal.copy(
+                fechaMonta = fecha.aMillis(),
+                fechaProbableParto = fecha.plusDays(duracion.toLong()).aMillis(),
+                tipoServicio = tipoServicio,
+                estadoGestacion = true,
+                esperandoMonta = false
+            )
+            repo.actualizar(nuevo)
+            AlarmScheduler.programar(getApplication(), nuevo, avisarSiYaPaso = true)
+        }
+    }
+
 
     private val _calc = MutableStateFlow(CalcState())
     val calc: StateFlow<CalcState> = _calc.asStateFlow()

@@ -1,1 +1,3 @@
-• Calculadora más compacta: la especie, la fecha y el resultado se ven juntos sin bajar.
+• Ficha por animal: toca un animal para ver sus cuidados, controles e historial de montas.
+• Nuevo botón "Repitió celo": el animal queda esperando nueva monta y podrás registrar el siguiente servicio.
+• Texto de referencia justificado y ajuste en los datos de la cuenta de USA.

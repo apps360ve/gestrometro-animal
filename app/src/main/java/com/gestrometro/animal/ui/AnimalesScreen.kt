@@ -54,7 +54,8 @@ import java.time.temporal.ChronoUnit
 enum class FiltroAnimales(@StringRes val textoRes: Int) {
     TODOS(R.string.animales_filtro_todos),
     GESTANDO(R.string.animales_filtro_gestando),
-    PARIDAS(R.string.animales_filtro_paridas)
+    PARIDAS(R.string.animales_filtro_paridas),
+    ESPERANDO(R.string.animales_filtro_esperando)
 }
 
 @Composable
@@ -66,6 +67,7 @@ fun AnimalesScreen(
     onMarcarParida: (Animal, Boolean) -> Unit,
     onEliminar: (Animal) -> Unit,
     onEditar: (Animal) -> Unit,
+    onAbrir: (Animal) -> Unit,
     modifier: Modifier = Modifier
 ) {
     var busqueda by rememberSaveable { mutableStateOf("") }
@@ -77,7 +79,8 @@ fun AnimalesScreen(
         val estado = when (filtro) {
             FiltroAnimales.TODOS -> true
             FiltroAnimales.GESTANDO -> a.estadoGestacion
-            FiltroAnimales.PARIDAS -> !a.estadoGestacion
+            FiltroAnimales.PARIDAS -> !a.estadoGestacion && !a.esperandoMonta
+            FiltroAnimales.ESPERANDO -> a.esperandoMonta
         }
         coincide && estado
     }
@@ -110,6 +113,7 @@ fun AnimalesScreen(
                         busqueda.isNotBlank() -> stringResource(R.string.animales_vacio_sin_resultados)
                         filtro == FiltroAnimales.GESTANDO -> stringResource(R.string.animales_vacio_gestacion)
                         filtro == FiltroAnimales.PARIDAS -> stringResource(R.string.animales_vacio_paridas)
+                        filtro == FiltroAnimales.ESPERANDO -> stringResource(R.string.animales_vacio_esperando)
                         else -> stringResource(R.string.animales_vacio_general)
                     },
                     color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -125,6 +129,7 @@ fun AnimalesScreen(
                         animal = animal,
                         onAlternarRecordatorio = { onAlternarRecordatorio(animal) },
                         onMarcarParida = { onMarcarParida(animal, animal.estadoGestacion) },
+                        onAbrir = { onAbrir(animal) },
                         onEditar = { onEditar(animal) },
                         onEliminar = { porEliminar = animal }
                     )
@@ -151,6 +156,7 @@ private fun TarjetaAnimal(
     animal: Animal,
     onAlternarRecordatorio: () -> Unit,
     onMarcarParida: () -> Unit,
+    onAbrir: () -> Unit,
     onEditar: () -> Unit,
     onEliminar: () -> Unit
 ) {
@@ -159,6 +165,7 @@ private fun TarjetaAnimal(
     val restantes = ChronoUnit.DAYS.between(hoy, parto)
 
     Card(
+        onClick = onAbrir,
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
@@ -206,6 +213,13 @@ private fun TarjetaAnimal(
                             color = MaterialTheme.colorScheme.primary,
                             fontWeight = FontWeight.SemiBold
                         )
+                    } else if (animal.esperandoMonta) {
+                        Text(
+                            stringResource(R.string.animales_esperando_monta),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.tertiary,
+                            fontWeight = FontWeight.SemiBold
+                        )
                     } else {
                         Text(stringResource(R.string.animales_parida_fue, parto.corto()), style = MaterialTheme.typography.bodySmall)
                     }
@@ -242,8 +256,12 @@ private fun TarjetaAnimal(
             animal.complicaciones?.let { Text(stringResource(R.string.animales_complicaciones, it), style = MaterialTheme.typography.bodySmall) }
 
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
-                TextButton(onClick = onMarcarParida) {
-                    Text(stringResource(if (animal.estadoGestacion) R.string.animales_marcar_parida else R.string.animales_volver_gestacion))
+                if (animal.esperandoMonta) {
+                    TextButton(onClick = onAbrir) { Text(stringResource(R.string.ficha_registrar_monta)) }
+                } else {
+                    TextButton(onClick = onMarcarParida) {
+                        Text(stringResource(if (animal.estadoGestacion) R.string.animales_marcar_parida else R.string.animales_volver_gestacion))
+                    }
                 }
                 IconButton(onClick = onEditar) {
                     Icon(Icons.Filled.Edit, contentDescription = stringResource(R.string.animales_editar_cd, animal.titulo))

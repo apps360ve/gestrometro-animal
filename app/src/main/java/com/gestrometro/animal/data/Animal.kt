@@ -22,6 +22,8 @@ data class Animal(
     val complicaciones: String? = null,
     /** true = en gestación (activo); false = parida. */
     val estadoGestacion: Boolean = true,
+    /** true = repitió celo: sin gestación, esperando el próximo servicio (monta o inseminación). */
+    val esperandoMonta: Boolean = false,
     val recordatorioActivo: Boolean = true,
     val diasAnticipacionRecordatorio: Int = 5,
     val fechaRegistro: Long = 0

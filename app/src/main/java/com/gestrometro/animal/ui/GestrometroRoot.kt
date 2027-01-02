@@ -70,7 +70,8 @@ enum class Pantalla(@StringRes val titulo: Int) {
     COMENTARIOS(R.string.pant_comentarios),
     DONAR(R.string.pant_donar),
     FORMULARIO(R.string.pant_formulario),
-    LEGAL(R.string.pant_legal)
+    LEGAL(R.string.pant_legal),
+    FICHA(R.string.pant_animales)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -87,6 +88,8 @@ fun GestrometroRoot(vm: MainViewModel = viewModel()) {
     val calc by vm.calc.collectAsStateWithLifecycle()
     val animales by vm.animales.collectAsStateWithLifecycle()
     val estadisticas by vm.estadisticas.collectAsStateWithLifecycle()
+    var animalAbiertoId by rememberSaveable { mutableStateOf<Long?>(null) }
+    val ciclos by vm.ciclos.collectAsStateWithLifecycle()
     var filtroLista by rememberSaveable { mutableStateOf(FiltroAnimales.TODOS) }
     val colorTema by vm.colorTema.collectAsStateWithLifecycle()
     val modoTema by vm.modoTema.collectAsStateWithLifecycle()
@@ -110,9 +113,10 @@ fun GestrometroRoot(vm: MainViewModel = viewModel()) {
     BackHandler(enabled = drawerState.isOpen) { alcance.launch { drawerState.close() } }
     BackHandler(enabled = pantalla == Pantalla.FORMULARIO && drawerState.isClosed) { salirDelFormulario() }
     BackHandler(enabled = pantalla == Pantalla.LEGAL && drawerState.isClosed) { pantalla = Pantalla.CONFIG }
+    BackHandler(enabled = pantalla == Pantalla.FICHA && drawerState.isClosed) { pantalla = Pantalla.ANIMALES }
     BackHandler(
         enabled = pantalla != Pantalla.CALCULADORA && pantalla != Pantalla.FORMULARIO &&
-            pantalla != Pantalla.LEGAL && drawerState.isClosed
+            pantalla != Pantalla.LEGAL && pantalla != Pantalla.FICHA && drawerState.isClosed
     ) {
         pantalla = Pantalla.CALCULADORA
     }
@@ -126,7 +130,7 @@ fun GestrometroRoot(vm: MainViewModel = viewModel()) {
 
     ModalNavigationDrawer(
         drawerState = drawerState,
-        gesturesEnabled = pantalla != Pantalla.FORMULARIO && pantalla != Pantalla.LEGAL,
+        gesturesEnabled = pantalla != Pantalla.FORMULARIO && pantalla != Pantalla.LEGAL && pantalla != Pantalla.FICHA,
         drawerContent = {
             ModalDrawerSheet {
                 CabeceraMenu(estadisticas) { filtro ->
@@ -171,14 +175,18 @@ fun GestrometroRoot(vm: MainViewModel = viewModel()) {
                 TopAppBar(
                     title = {
                         Text(
-                            if (pantalla == Pantalla.FORMULARIO && editando != null) stringResource(R.string.pant_editar) else stringResource(pantalla.titulo),
+                            if (pantalla == Pantalla.FORMULARIO && editando != null) stringResource(R.string.pant_editar)
+                            else if (pantalla == Pantalla.FICHA) (animales.firstOrNull { it.id == animalAbiertoId }?.titulo ?: stringResource(pantalla.titulo))
+                            else stringResource(pantalla.titulo),
                             fontWeight = FontWeight.Bold
                         )
                     },
                     navigationIcon = {
-                        if (pantalla == Pantalla.FORMULARIO || pantalla == Pantalla.LEGAL) {
+                        if (pantalla == Pantalla.FORMULARIO || pantalla == Pantalla.LEGAL || pantalla == Pantalla.FICHA) {
                             IconButton(onClick = {
-                                if (pantalla == Pantalla.LEGAL) pantalla = Pantalla.CONFIG else salirDelFormulario()
+                                if (pantalla == Pantalla.LEGAL) pantalla = Pantalla.CONFIG
+                                else if (pantalla == Pantalla.FICHA) pantalla = Pantalla.ANIMALES
+                                else salirDelFormulario()
                             }) {
                                 Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.root_volver))
                             }
@@ -235,12 +243,34 @@ fun GestrometroRoot(vm: MainViewModel = viewModel()) {
                     onAlternarRecordatorio = vm::alternarRecordatorio,
                     onMarcarParida = vm::marcarParida,
                     onEliminar = vm::eliminar,
+                    onAbrir = { animal ->
+                        animalAbiertoId = animal.id
+                        pantalla = Pantalla.FICHA
+                    },
                     onEditar = { animal ->
                         vm.iniciarEdicion(animal)
                         pantalla = Pantalla.FORMULARIO
                     },
                     modifier = modificador
                 )
+
+                Pantalla.FICHA -> {
+                    val abierto = animales.firstOrNull { it.id == animalAbiertoId }
+                    if (abierto == null) {
+                        pantalla = Pantalla.ANIMALES
+                    } else {
+                        FichaAnimalScreen(
+                            animal = abierto,
+                            controles = controles,
+                            ciclos = ciclos,
+                            onMarcar = { clave, fecha -> vm.marcarControl(abierto.id, clave, fecha) },
+                            onQuitar = { clave -> vm.quitarControl(abierto.id, clave) },
+                            onRepitioCelo = { fecha -> vm.repitioCelo(abierto, fecha) },
+                            onNuevaMonta = { fecha, tipo -> vm.registrarNuevaMonta(abierto, fecha, tipo) },
+                            modifier = modificador
+                        )
+                    }
+                }
 
                 Pantalla.CONTROL -> ControlVeterinarioScreen(
                     animales = animales,

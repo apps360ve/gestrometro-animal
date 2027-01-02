@@ -75,7 +75,7 @@ private class Dato(
 private val BINANCE = listOf(Dato(R.string.don_l_binance_id, "87205556"))
 private val AIRTM = listOf(Dato(R.string.don_l_usuario, "alexyp"))
 private val USA = listOf(
-    Dato(R.string.don_l_beneficiario, "Alexy Jose Perez Perez"),
+    Dato(R.string.don_l_beneficiario, "Alexy Pérez"),
     Dato(R.string.don_l_banco, "Lead Bank"),
     Dato(R.string.don_l_tipo, "", valorRes = R.string.don_v_corriente, copia = "Corriente"),
     Dato(R.string.don_l_cuenta, "212547455664"),
