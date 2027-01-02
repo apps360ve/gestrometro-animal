@@ -1,1 +1,2 @@
-• Corregido: la ficha técnica ahora se guarda en PDF (tamaño carta) sin cerrar la app ni dar errores.
+• El botón "Registrar parto" muestra la madre y su cría según la especie.
+• Textos de "Acerca de / Legal" justificados.

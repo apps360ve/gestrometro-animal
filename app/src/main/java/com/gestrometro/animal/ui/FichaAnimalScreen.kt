@@ -46,6 +46,8 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import coil.compose.AsyncImage
 import com.gestrometro.animal.R
 import com.gestrometro.animal.data.Animal
@@ -177,7 +179,7 @@ fun FichaAnimalScreen(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Button(onClick = { dialogoParto = true }, modifier = Modifier.fillMaxWidth()) {
-                        Icon(Icons.Filled.ChildCare, contentDescription = null, modifier = Modifier.size(18.dp))
+                        MadreYCria(Especies.emojiDe(animal.especie))
                         Spacer(Modifier.width(8.dp))
                         Text(stringResource(R.string.ficha_registrar_parto))
                     }
@@ -427,5 +429,14 @@ fun FichaAnimalScreen(
             },
             dismissButton = { TextButton(onClick = { porMarcar = null }) { Text(stringResource(R.string.animales_cancelar)) } }
         )
+    }
+}
+
+/** Icono de parto: el animal de la especie con su cría al lado. Es decorativo (no lo lee TalkBack). */
+@Composable
+private fun MadreYCria(emoji: String) {
+    Row(Modifier.clearAndSetSemantics {}, verticalAlignment = Alignment.Bottom) {
+        Text(emoji, fontSize = 22.sp)
+        Text(emoji, fontSize = 13.sp)
     }
 }

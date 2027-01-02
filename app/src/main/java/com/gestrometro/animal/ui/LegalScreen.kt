@@ -28,6 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.gestrometro.animal.R
 
@@ -56,7 +57,9 @@ fun LegalScreen(onBorrarTodo: (alTerminar: () -> Unit) -> Unit, modifier: Modifi
         TarjetaConfig(stringResource(R.string.legal_privacidad_titulo)) {
             Text(
                 stringResource(R.string.legal_privacidad_texto),
-                style = MaterialTheme.typography.bodyMedium
+                style = MaterialTheme.typography.bodyMedium,
+                textAlign = TextAlign.Justify,
+                modifier = Modifier.fillMaxWidth()
             )
             Text(urlPolitica, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
             Button(
@@ -68,14 +71,18 @@ fun LegalScreen(onBorrarTodo: (alTerminar: () -> Unit) -> Unit, modifier: Modifi
         TarjetaConfig(stringResource(R.string.legal_almacenamiento_titulo)) {
             Text(
                 stringResource(R.string.legal_almacenamiento_texto),
-                style = MaterialTheme.typography.bodyMedium
+                style = MaterialTheme.typography.bodyMedium,
+                textAlign = TextAlign.Justify,
+                modifier = Modifier.fillMaxWidth()
             )
         }
 
         TarjetaConfig(stringResource(R.string.legal_borrar_titulo)) {
             Text(
                 stringResource(R.string.legal_borrar_texto),
-                style = MaterialTheme.typography.bodyMedium
+                style = MaterialTheme.typography.bodyMedium,
+                textAlign = TextAlign.Justify,
+                modifier = Modifier.fillMaxWidth()
             )
             OutlinedButton(
                 onClick = { confirmarBorrado = true },
@@ -87,13 +94,20 @@ fun LegalScreen(onBorrarTodo: (alTerminar: () -> Unit) -> Unit, modifier: Modifi
         TarjetaConfig(stringResource(R.string.legal_aviso_titulo)) {
             Text(
                 stringResource(R.string.legal_aviso_texto),
-                style = MaterialTheme.typography.bodyMedium
+                style = MaterialTheme.typography.bodyMedium,
+                textAlign = TextAlign.Justify,
+                modifier = Modifier.fillMaxWidth()
             )
         }
 
         TarjetaConfig(stringResource(R.string.legal_acerca_titulo)) {
             Text(stringResource(R.string.legal_acerca_app_version, version), fontWeight = FontWeight.SemiBold)
-            Text(stringResource(R.string.legal_acerca_desarrollada), style = MaterialTheme.typography.bodyMedium)
+            Text(
+                stringResource(R.string.legal_acerca_desarrollada),
+                style = MaterialTheme.typography.bodyMedium,
+                textAlign = TextAlign.Justify,
+                modifier = Modifier.fillMaxWidth()
+            )
             TextButton(onClick = {
                 abrirEnlace(
                     contexto,
@@ -111,7 +125,7 @@ fun LegalScreen(onBorrarTodo: (alTerminar: () -> Unit) -> Unit, modifier: Modifi
             onDismissRequest = { confirmarBorrado = false },
             title = { Text(stringResource(R.string.legal_dialogo_titulo)) },
             text = {
-                Text(stringResource(R.string.legal_dialogo_texto))
+                Text(stringResource(R.string.legal_dialogo_texto), textAlign = TextAlign.Justify)
             },
             confirmButton = {
                 TextButton(onClick = {
