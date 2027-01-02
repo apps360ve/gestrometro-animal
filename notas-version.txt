@@ -1,4 +1,3 @@
-• Lista de animales corregida: filtros deslizables con contador y secciones por estado.
-• Registro de parto: crías machos, hembras y muertas, con historial y total acumulado por animal.
-• Nuevos datos opcionales: raza y "monta o inseminación con".
-• Ficha técnica imprimible (tamaño carta, justificada) o en PDF, con espacio para firmas.
+• Imprimir ficha: más robusto y con aviso si algo falla.
+• El campo de servicio ahora dice "Código de inseminación o raza".
+• El historial de partos muestra la imagen de la especie del animal.

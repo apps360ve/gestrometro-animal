@@ -227,6 +227,7 @@ fun FichaAnimalScreen(
         TarjetaPlegable(
             titulo = stringResource(R.string.ficha_partos),
             icono = Icons.Filled.ChildCare,
+            iconoPersonalizado = { Text(Especies.emojiDe(animal.especie), fontSize = androidx.compose.ui.unit.TextUnit(18f, androidx.compose.ui.unit.TextUnitType.Sp)) },
             insignia = propiosPartos.size.toString(),
             abiertaInicial = propiosPartos.isNotEmpty()
         ) {

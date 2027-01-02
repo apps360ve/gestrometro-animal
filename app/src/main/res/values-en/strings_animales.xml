@@ -92,8 +92,8 @@
     <string name="animales_raza">Breed: %1$s</string>
     <string name="animales_parida_resumen">Gave birth on %1$s · %2$d offspring (%3$d M · %4$d F · %5$d stillborn)</string>
     <string name="form_raza">Breed (optional)</string>
-    <string name="form_servicio_con">Service with (optional)</string>
-    <string name="form_servicio_con_ayuda">Breed, sire name or semen code</string>
+    <string name="form_servicio_con">Insemination code or breed (optional)</string>
+    <string name="form_servicio_con_ayuda">Semen code or breed of the sire</string>
     <string name="parto_titulo">Birth record</string>
     <string name="parto_texto">%1$s · Record how the birth went. The total is calculated automatically.</string>
     <string name="parto_fecha">Birth date</string>
@@ -155,4 +155,5 @@
     <string name="pr_firma_vet">Veterinarian / Stamp</string>
     <string name="pr_firma_resp">Animal owner / keeper</string>
     <string name="pr_pie">Generated with Gestrómetro Animal · Data are for reference only and do not replace a veterinarian\'s judgment.</string>
+    <string name="pr_error">Could not prepare the record: %1$s</string>
 </resources>

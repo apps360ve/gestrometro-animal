@@ -92,8 +92,8 @@
     <string name="animales_raza">Race : %1$s</string>
     <string name="animales_parida_resumen">Mise bas le %1$s · %2$d petits (%3$d M · %4$d F · %5$d mort-nés)</string>
     <string name="form_raza">Race (facultatif)</string>
-    <string name="form_servicio_con">Saillie ou insémination avec (facultatif)</string>
-    <string name="form_servicio_con_ayuda">Race, nom du mâle ou code de la semence</string>
+    <string name="form_servicio_con">Code d\'insémination ou race (facultatif)</string>
+    <string name="form_servicio_con_ayuda">Code de la semence ou race du mâle</string>
     <string name="parto_titulo">Enregistrement de la mise bas</string>
     <string name="parto_texto">%1$s · Notez le déroulement de la mise bas. Le total se calcule automatiquement.</string>
     <string name="parto_fecha">Date de la mise bas</string>
@@ -155,4 +155,5 @@
     <string name="pr_firma_vet">Vétérinaire / Cachet</string>
     <string name="pr_firma_resp">Responsable de l\'animal</string>
     <string name="pr_pie">Généré avec Gestrómetro Animal · Les données sont indicatives et ne remplacent pas l\'avis du vétérinaire.</string>
+    <string name="pr_error">Impossible de préparer la fiche : %1$s</string>
 </resources>

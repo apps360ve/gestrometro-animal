@@ -92,8 +92,8 @@
     <string name="animales_raza">Raza: %1$s</string>
     <string name="animales_parida_resumen">Parió el %1$s · %2$d crías (%3$d M · %4$d H · %5$d muertas)</string>
     <string name="form_raza">Raza (opcional)</string>
-    <string name="form_servicio_con">Monta o inseminación con (opcional)</string>
-    <string name="form_servicio_con_ayuda">Raza, nombre del macho o código del semen</string>
+    <string name="form_servicio_con">Código de inseminación o raza (opcional)</string>
+    <string name="form_servicio_con_ayuda">Código del semen o raza del macho</string>
     <string name="parto_titulo">Registro de parto</string>
     <string name="parto_texto">%1$s · Anota cómo salió el parto. El total se calcula solo.</string>
     <string name="parto_fecha">Fecha del parto</string>
@@ -155,4 +155,5 @@
     <string name="pr_firma_vet">Médico veterinario / Sello</string>
     <string name="pr_firma_resp">Responsable del animal</string>
     <string name="pr_pie">Generado con Gestrómetro Animal · Los datos son referenciales y no sustituyen el criterio del veterinario.</string>
+    <string name="pr_error">No se pudo preparar la ficha: %1$s</string>
 </resources>

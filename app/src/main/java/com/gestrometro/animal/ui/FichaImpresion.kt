@@ -40,20 +40,44 @@ object FichaImpresion {
         partos: List<Parto>,
         opciones: OpcionesFicha
     ) {
-        val html = construirHtml(contexto, animal, especieUi, controles, ciclos, partos, opciones)
-        val web = WebView(contexto)
-        web.webViewClient = object : WebViewClient() {
-            override fun onPageFinished(view: WebView, url: String?) {
-                val gestor = contexto.getSystemService(Context.PRINT_SERVICE) as PrintManager
-                val nombre = contexto.getString(R.string.pr_nombre_doc, animal.titulo)
-                val atributos = PrintAttributes.Builder()
-                    .setMediaSize(PrintAttributes.MediaSize.NA_LETTER)
-                    .setMinMargins(PrintAttributes.Margins.NO_MARGINS)
-                    .build()
-                gestor.print(nombre, view.createPrintDocumentAdapter(nombre), atributos)
-            }
+        // PrintManager exige una Activity: se busca dentro de los envoltorios del contexto.
+        var actividad: Context = contexto
+        while (actividad is android.content.ContextWrapper && actividad !is android.app.Activity) {
+            actividad = actividad.baseContext
         }
-        web.loadDataWithBaseURL(null, html, "text/html", "UTF-8", null)
+        try {
+            val html = construirHtml(contexto, animal, especieUi, controles, ciclos, partos, opciones)
+            val web = WebView(actividad)
+            webPendiente = web // evita que el recolector de basura lo elimine antes de terminar de cargar
+            web.webViewClient = object : WebViewClient() {
+                override fun onPageFinished(view: WebView, url: String?) {
+                    try {
+                        val gestor = actividad.getSystemService(Context.PRINT_SERVICE) as PrintManager
+                        val nombre = contexto.getString(R.string.pr_nombre_doc, animal.titulo)
+                        val atributos = PrintAttributes.Builder()
+                            .setMediaSize(PrintAttributes.MediaSize.NA_LETTER)
+                            .setMinMargins(PrintAttributes.Margins.NO_MARGINS)
+                            .build()
+                        gestor.print(nombre, view.createPrintDocumentAdapter(nombre), atributos)
+                    } catch (e: Throwable) {
+                        avisarError(contexto, e)
+                    }
+                }
+            }
+            web.loadDataWithBaseURL(null, html, "text/html", "UTF-8", null)
+        } catch (e: Throwable) {
+            avisarError(contexto, e)
+        }
+    }
+
+    private var webPendiente: WebView? = null
+
+    private fun avisarError(contexto: Context, e: Throwable) {
+        android.widget.Toast.makeText(
+            contexto,
+            contexto.getString(R.string.pr_error, e.javaClass.simpleName + (e.message?.let { ": $it" } ?: "")),
+            android.widget.Toast.LENGTH_LONG
+        ).show()
     }
 
     private fun esc(t: String?): String =

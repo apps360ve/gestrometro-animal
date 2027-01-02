@@ -50,6 +50,7 @@ fun TarjetaPlegable(
     resumen: String? = null,
     insignia: String? = null,
     abiertaInicial: Boolean = false,
+    iconoPersonalizado: (@Composable () -> Unit)? = null,
     contenido: @Composable () -> Unit
 ) {
     var abierta by rememberSaveable(titulo) { mutableStateOf(abiertaInicial) }
@@ -75,7 +76,8 @@ fun TarjetaPlegable(
                         .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.13f)),
                     contentAlignment = Alignment.Center
                 ) {
-                    Icon(icono, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
+                    if (iconoPersonalizado != null) iconoPersonalizado()
+                    else Icon(icono, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
                 }
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
